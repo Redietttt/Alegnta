@@ -1,5 +1,5 @@
 export { CommunityMapView } from './CommunityMapView';
-export { IncidentReportView, type IncidentDraft } from './IncidentReportView';
+export { IncidentReportView } from './IncidentReportView';
 export {
   ProtectedSpace,
   type ProtectedSection,

@@ -189,7 +189,7 @@ export function ProtectedSpace({
           (renderReport ? (
             renderReport(sectionRenderProps)
           ) : (
-            <IncidentReportView t={t} />
+            <IncidentReportView language={language} t={t} />
           ))}
         {activeSection === 'safety' &&
           (renderSafety ? (

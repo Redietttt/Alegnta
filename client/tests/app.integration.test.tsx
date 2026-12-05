@@ -4,10 +4,22 @@ import App from '../src/App';
 import { ProtectedSpace } from '../src/components/protected';
 import { getTranslations } from '../src/i18n';
 
+let lastIncidentBody: Record<string, unknown> | null = null;
+
 function mockPreferencesApi(initialLanguage: 'am' | 'en' = 'am') {
   let currentLanguage = initialLanguage;
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     const url = typeof input === 'string' ? input : input.toString();
+    if (url.endsWith('/api/incidents') && init?.method === 'POST') {
+      lastIncidentBody = JSON.parse(String(init.body)) as Record<string, unknown>;
+      return new Response(
+        JSON.stringify({
+          referenceCode: 'ALG-TEST1-23456',
+          receivedAt: '2026-12-05T00:00:00.000Z',
+        }),
+        { status: 201, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
     if (url.endsWith('/api/preferences')) {
       if (init?.method === 'PUT' && typeof init.body === 'string') {
         const parsed = JSON.parse(init.body) as { language: 'am' | 'en' };
@@ -39,6 +51,7 @@ describe('Alegnta full user journey, i18n, and privacy', () => {
     window.localStorage.clear();
     window.history.replaceState({}, '', '/');
     vi.restoreAllMocks();
+    lastIncidentBody = null;
   });
 
   it('defaults to Amharic and supports switching to English', async () => {
@@ -86,18 +99,23 @@ describe('Alegnta full user journey, i18n, and privacy', () => {
     expect(window.location.search).toBe('');
     expect(window.location.hash).toBe('');
 
-    // 2. Navigate to Incident Reporting and enter draft text
+    // 2. Navigate to Incident Reporting and submit an anonymous report
     fireEvent.click(screen.getByRole('button', { name: 'ሪፖርት ክፈት' }));
-    const detailsField = screen.getByLabelText('የተፈጠረው ሁኔታ');
+    fireEvent.click(screen.getByText('የፆታዊ ትንኮራኩር'));
+    const detailsField = screen.getByLabelText('ማጋራት የሚፈልጉት ዝርዝር (አማራጭ)');
     fireEvent.change(detailsField, {
       target: { value: 'Private draft near Bole' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'በጊዜያዊ ማህደር ያዝ' }));
-    expect(
-      screen.getByText(
-        'በዚህ እይታ ጊዜያዊ ማህደረ ትውስታ ውስጥ ብቻ ተይዟል። ወደ ማከማቻ ወይም ሰርቨር አልተላከም።'
-      )
-    ).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('የሚሰበሰበው መረጃና አጠቃቀሙን ተረድቻለሁ።'));
+    fireEvent.click(screen.getByRole('button', { name: 'ማንነት ሳይገለጽ አስገባ' }));
+    await waitFor(() => {
+      expect(screen.getByText('ALG-TEST1-23456')).toBeInTheDocument();
+    });
+    expect(lastIncidentBody).toEqual({
+      category: 'sexual_harassment',
+      description: 'Private draft near Bole',
+      locale: 'am',
+    });
 
     // 3. Verify zero persistence in localStorage, sessionStorage, or URL
     expect(window.localStorage.length).toBe(0);
@@ -112,7 +130,7 @@ describe('Alegnta full user journey, i18n, and privacy', () => {
     await waitFor(() => {
       expect(document.documentElement.lang).toBe('en');
     });
-    expect(screen.getByRole('heading', { name: 'Incident Reporting' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Report received' })).toBeInTheDocument();
 
     // 5. Navigate to Safety Information (verify honest Quick Exit limitation notice) & Community Map
     fireEvent.click(screen.getByRole('button', { name: 'Safety Information' }));
@@ -133,7 +151,10 @@ describe('Alegnta full user journey, i18n, and privacy', () => {
     // Re-enter to confirm previous draft was wiped from memory
     triggerDiscreetAccess('Alegnta');
     fireEvent.click(screen.getByRole('button', { name: 'Open Reporting' }));
-    expect(screen.getByLabelText('What happened')).toHaveValue('');
+    expect(screen.queryByText('ALG-TEST1-23456')).not.toBeInTheDocument();
+    expect(
+      screen.getByLabelText('What would you like to share? (optional)')
+    ).toHaveValue('');
 
     // 7. Escape key also triggers Quick Exit
     fireEvent.keyDown(window, { key: 'Escape' });
