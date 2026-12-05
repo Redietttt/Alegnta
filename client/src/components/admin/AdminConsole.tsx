@@ -7,6 +7,7 @@ import {
   fetchAuditLog,
   updateAdminReportStatus,
 } from '../../lib/adminApi';
+import AnalyticsDashboard from './AnalyticsDashboard';
 import type {
   AdminFilters,
   AdminReportDetail,
@@ -134,7 +135,7 @@ export default function AdminConsole() {
   const [updatingStatus, setUpdatingStatus] = useState<IncidentStatus | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const [view, setView] = useState<'queue' | 'audit'>('queue');
+  const [view, setView] = useState<'queue' | 'analytics' | 'audit'>('queue');
   const [auditPage, setAuditPage] = useState(1);
   const [audit, setAudit] = useState<AuditPage | null>(null);
   const [auditError, setAuditError] = useState<string | null>(null);
@@ -347,6 +348,18 @@ export default function AdminConsole() {
                   }`}
                 >
                   Review queue
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setView('analytics')}
+                  aria-pressed={view === 'analytics'}
+                  className={`min-h-[36px] rounded-lg px-3 py-1 text-xs font-semibold transition ${
+                    view === 'analytics'
+                      ? 'bg-teal-700 text-white'
+                      : 'text-stone-700 hover:text-stone-950'
+                  }`}
+                >
+                  Analytics
                 </button>
                 <button
                   type="button"
@@ -748,6 +761,10 @@ export default function AdminConsole() {
               </section>
             </div>
           </>
+        )}
+
+        {view === 'analytics' && (
+          <AnalyticsDashboard token={token} onUnauthorised={signOut} />
         )}
 
         {view === 'audit' && (

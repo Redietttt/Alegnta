@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import * as L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { SafetyArea, SafetyCategory, TransportType } from '../types/safety';
+import type { IntelligenceCluster, ProvenanceEntry } from '../types/intelligence';
 import {
   ADDIS_CENTER,
   ADDIS_ZOOM,
@@ -17,6 +18,8 @@ interface SafetyMapProps {
   draftLocation: { lat: number; lng: number } | null;
   picking: boolean;
   onPick: (lat: number, lng: number) => void;
+  clusters?: IntelligenceCluster[];
+  provenance?: ProvenanceEntry[];
 }
 
 function escapeHtml(value: string) {
@@ -43,10 +46,13 @@ export default function SafetyMap({
   draftLocation,
   picking,
   onPick,
+  clusters = [],
+  provenance = [],
 }: SafetyMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const areaLayerRef = useRef<L.LayerGroup | null>(null);
+  const clusterLayerRef = useRef<L.LayerGroup | null>(null);
   const draftLayerRef = useRef<L.LayerGroup | null>(null);
   const pickingRef = useRef(picking);
   const onPickRef = useRef(onPick);
@@ -79,6 +85,7 @@ export default function SafetyMap({
     }).addTo(map);
 
     areaLayerRef.current = L.layerGroup().addTo(map);
+    clusterLayerRef.current = L.layerGroup().addTo(map);
     draftLayerRef.current = L.layerGroup().addTo(map);
 
     map.on('click', (event: L.LeafletMouseEvent) => {
@@ -94,6 +101,7 @@ export default function SafetyMap({
       map.remove();
       mapRef.current = null;
       areaLayerRef.current = null;
+      clusterLayerRef.current = null;
       draftLayerRef.current = null;
     };
   }, []);
@@ -128,6 +136,42 @@ export default function SafetyMap({
       circle.addTo(layer);
     });
   }, [areas, categories, transportTypes]);
+
+  useEffect(() => {
+    const layer = clusterLayerRef.current;
+    if (!layer) return;
+
+    layer.clearLayers();
+
+    clusters.forEach((cluster) => {
+      const colors = categoryColor(cluster.category);
+      const isDemo = cluster.provenance === 'synthetic_demo';
+      const label =
+        provenance.find((entry) => entry.id === cluster.provenance)?.label ?? cluster.provenance;
+
+      const circle = L.circle([cluster.lat, cluster.lng], {
+        radius: 340,
+        color: colors.stroke,
+        weight: cluster.provenance === 'moderator_approved' ? 2.5 : 1.5,
+        opacity: 0.9,
+        fillColor: colors.fill,
+        // Aggregated patterns use a striped pattern so they are visually distinct
+        // from the single-concern areas already on the map.
+        fillOpacity: 0.22,
+        dashArray: isDemo ? '3 5' : undefined,
+      });
+
+      circle.bindTooltip(
+        `<strong>${escapeHtml(cluster.categoryLabel)}</strong><br/>` +
+          `${escapeHtml(cluster.placeKindLabel)} · ${escapeHtml(cluster.transportLabel)}<br/>` +
+          `${cluster.reportCount} aggregated reports<br/>` +
+          `${escapeHtml(label)}`,
+        { direction: 'top', opacity: 0.96 }
+      );
+
+      circle.addTo(layer);
+    });
+  }, [clusters, provenance]);
 
   useEffect(() => {
     const map = mapRef.current;

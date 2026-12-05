@@ -4,6 +4,7 @@ import type {
   ReportReceipt,
   SafetyMapResponse,
 } from '../types/safety';
+import type { PublicIntelligence } from '../types/intelligence';
 
 interface MapFilters {
   category?: string;
@@ -48,6 +49,19 @@ export async function fetchIncidentSummary(signal?: AbortSignal) {
   }
 
   return (await response.json()) as IncidentSummaryResponse;
+}
+
+export async function fetchSafetyIntelligence(signal?: AbortSignal) {
+  const response = await fetch('/api/safety/intelligence', {
+    signal,
+    headers: { Accept: 'application/json' },
+  });
+
+  if (!response.ok) {
+    throw new Error(await readError(response, 'Could not load aggregated safety patterns.'));
+  }
+
+  return (await response.json()) as PublicIntelligence;
 }
 
 export async function submitSafetyReport(payload: NewReportPayload) {

@@ -1,3 +1,4 @@
+import type { AdminAnalytics } from '../types/intelligence';
 import type {
   AdminFilters,
   AdminReportDetail,
@@ -92,4 +93,8 @@ export function updateAdminReportStatus(
 
 export function fetchAuditLog(token: string, page: number, pageSize = 20) {
   return request<AuditPage>(token, `/audit?page=${page}&pageSize=${pageSize}`);
+}
+
+export function fetchAdminAnalytics(token: string) {
+  return request<AdminAnalytics>(token, '/analytics');
 }

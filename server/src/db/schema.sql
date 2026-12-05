@@ -127,9 +127,50 @@ create table if not exists moderation_audit_log (
   )
 );
 
+-- Feature 3 (community safety intelligence): coarse, grid-snapped area keys on
+-- approved reports. Only the centre of the ~550 m aggregation cell is stored, never
+-- the point a reporter selected, and the value is never exposed per report.
+alter table incident_reports add column if not exists area_key text;
+alter table incident_reports add column if not exists grid_lat double precision;
+alter table incident_reports add column if not exists grid_lng double precision;
+
 create index if not exists incident_reports_status_created_idx
   on incident_reports (status, created_at asc);
+create index if not exists incident_reports_area_status_idx
+  on incident_reports (status, area_key, category);
 create index if not exists moderation_audit_log_created_idx
   on moderation_audit_log (created_at desc);
 create index if not exists moderation_audit_log_incident_idx
   on moderation_audit_log (incident_id, created_at desc);
+
+-- Feature 4 (First-Hours Support Guide): verified support directory.
+-- Rows start as 'unverified' and are only published after a named reviewer
+-- confirms the organisation, contact details and services directly. The public
+-- endpoint reads verified rows only, so an unconfirmed listing can never appear.
+create table if not exists support_directory (
+  id uuid primary key default gen_random_uuid(),
+  organisation_name text not null,
+  organisation_name_am text,
+  service_type text not null,
+  area text,
+  address text,
+  phone text,
+  hours text,
+  languages text[] not null default '{}',
+  services text,
+  verification_status text not null default 'unverified',
+  verification_note text,
+  verified_at timestamptz,
+  verified_by text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint support_directory_service_type_check check (
+    service_type in ('medical', 'psychological', 'legal', 'shelter', 'hotline', 'other')
+  ),
+  constraint support_directory_verification_check check (
+    verification_status in ('unverified', 'pending', 'verified', 'rejected')
+  )
+);
+
+create index if not exists support_directory_verified_idx
+  on support_directory (verification_status, service_type);

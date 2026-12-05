@@ -5,6 +5,7 @@ import { pool } from '../db/pool.js';
 import { encryptField } from '../lib/encryption.js';
 import { incidentReportSchema } from '../lib/validation.js';
 import { requestFingerprint } from '../lib/rateLimit.js';
+import { isWithinMapBounds, toApproximateLocation } from '../lib/geo.js';
 import {
   findRecentDuplicate,
   rememberSubmission,
@@ -19,8 +20,8 @@ const INSERT_REPORT = `
   insert into incident_reports (
     id, reference_code, category, transport_type, time_of_day, occurred_on,
     approximate_location_ciphertext, description_ciphertext, precise_location_ciphertext,
-    locale, status
-  ) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'pending_review')
+    locale, status, area_key, grid_lat, grid_lng
+  ) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'pending_review', $11, $12, $13)
 `;
 
 const INSERT_JOURNEY = `
@@ -89,6 +90,15 @@ router.post('/', submitLimiter, requireJson, async (req, res) => {
     ? `${report.preciseLocation.latitude.toFixed(5)},${report.preciseLocation.longitude.toFixed(5)}`
     : undefined;
 
+  // The same ~550 m grid the public map uses. Only the cell centre is stored, and
+  // only when the reporter chose to add coordinates inside the map area; the
+  // selected point itself is never written down.
+  const coarseArea =
+    report.preciseLocation &&
+    isWithinMapBounds(report.preciseLocation.latitude, report.preciseLocation.longitude)
+      ? toApproximateLocation(report.preciseLocation.latitude, report.preciseLocation.longitude)
+      : null;
+
   const client = await pool.connect().catch((error) => {
     console.error('[incidents] connection failed:', error.code ?? error.name);
     return null;
@@ -113,6 +123,9 @@ router.post('/', submitLimiter, requireJson, async (req, res) => {
       encryptField(report.description, aad('description')),
       encryptField(preciseLocation, aad('precise_location')),
       report.locale ?? 'en',
+      coarseArea?.areaKey ?? null,
+      coarseArea?.gridLat ?? null,
+      coarseArea?.gridLng ?? null,
     ]);
 
     if (journey) {

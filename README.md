@@ -10,6 +10,8 @@ Full-stack web application built with **React (TSX) + Vite + Tailwind CSS** in `
 - **Anonymous Incident Reporting (Phase 1)**: The protected **Incident Reporting** view submits a report without any account, name or phone number. Only the incident type is required; description, transport/place, approximate time, area and optional exact coordinates can all be skipped. The form explains what is collected and how it is used before submission, and the API answers with a receipt code only.
 - **Journey Fingerprint (Phase 2)**: Inside the same form, an optional **Journey Fingerprint** section records what a commuter remembers about the vehicle and journey when no plate is known: minibus / city bus / light rail, route or destination, boarding and drop-off points, approximate journey minutes, vehicle colour and description. The registration number is optional and every field except the transport type can be skipped.
 - **Report moderation (Phase 3)**: A staff console at `/admin` lists reports with pagination and safe filters (status, category, transport, received date), opens one report for an authorised reviewer, and moves it through `pending_review` → `reviewed` → `approved_for_aggregation` / `rejected`. Every review and status change is written to an audit log that has no column for report content. Only `approved_for_aggregation` reports contribute to public statistics.
+- **Community Safety Intelligence**: Recurring concerns are aggregated from reports a moderator approved for aggregation, by approximate area, transport type, concern category and time period. Groups stay hidden until they reach the configurable `SAFETY_MIN_REPORTS` threshold, and the result appears both in the staff analytics dashboard (`/admin` → **Analytics**) and as **Recurring patterns** on the community safety map. Provenance is explicit: moderated anonymous reports, community-submitted concerns, and synthetic demonstration data are never merged into one number.
+- **First-Hours Support Guide**: A bilingual (English/Amharic) guide in the protected space that asks only **How long has it been?** and then explains urgent medical assessment, HIV PEP, emergency contraception, examination and evidence collection, psychological support, and legal/survivor support in general terms. It is readable without an account or a report, keeps the selected time in component memory, and marks every clinical section **Awaiting clinical review** until qualified Ethiopian clinicians and GBV specialists approve the wording. The verified support directory lists only organisations whose details were confirmed directly.
 - **Community Safety Map & Safe Stop Reporting (Feature 3)**: The protected **Community Map** view shows an interactive OpenStreetMap/Leaflet map of Addis Ababa with only moderated, aggregated concern areas. Filters narrow by concern category and transport type, and the Safe Stop form reports poorly lit waiting areas, isolated stops, harassment near transport terminals and unsafe walking routes — by approximate map pick or by choosing a broad neighbourhood, never an address.
 - **Quick Exit**: Returns immediately to the ordinary period-tracker interface (`Escape` key or **Quick Exit / ፈጣን መውጫ** button), unmounts the protected views, and discards any in-memory drafts.
 - **Mobile & Slow-Connection Ready**: Lightweight bundle, system-first Ethiopic Unicode font fallback (`Noto Sans Ethiopic`, `Nyala`, `Ebrima`, `Abyssinica SIL`, `Kefa`), and `44px+` touch targets for ordinary Android screens.
@@ -34,6 +36,10 @@ Full-stack web application built with **React (TSX) + Vite + Tailwind CSS** in `
   - `GET /api/moderation/journey-fingerprints`, `GET /api/moderation/journey-fingerprints/:incidentId` — Moderator-only journey fingerprint aggregate and review; never exposed publicly
   - `GET /api/admin/session`, `GET /api/admin/reports`, `GET /api/admin/reports/:id`, `PATCH /api/admin/reports/:id/status`, `GET /api/admin/audit` — Staff-only, require the `X-Moderator-Token` header and are rate-limited; not called by the survivor-facing app
   - `GET /api/safety/incidents/summary` — Public counts of reports approved for aggregation (thresholded, no report content)
+  - `GET /api/safety/intelligence` — Public, thresholded aggregation by approximate area, category, transport, time band and journey mode; counts only
+  - `GET /api/admin/analytics` — Staff-only aggregation with withheld groups flagged; requires `X-Moderator-Token`
+  - `GET /api/support/first-hours` — Public First-Hours Support Guide plus the verified directory; accepts no reader data
+  - `GET /api/support/directory` — Public verified support listings only
 - **Protected Frontend Slots**:
   - `ProtectedSpace` in `client/src/components/protected/ProtectedSpace.tsx` accepts optional `renderReport`, `renderSafety`, and `renderMap` render props (`ProtectedSectionRenderProps`) so feature modules can plug in without modifying navigation, language sync, or Quick Exit behavior. When `renderReport` is not supplied, the built-in `IncidentReportView` submits to `/api/incidents`. `App.tsx` passes `SafetyMapView` into the `renderMap` slot.
 
@@ -177,6 +183,69 @@ demonstration data.
 Moderation uses the `X-Moderator-Token` header (`MODERATOR_TOKEN`, minimum 16 characters;
 moderation is disabled when unset): `GET /api/safety/moderation/queue?status=pending` and
 `PATCH /api/safety/moderation/reports/:id` with `{ "status": "approved" | "rejected" }`.
+
+## Community safety intelligence
+
+Only `approved_for_aggregation` incident reports are counted, plus community map
+submissions that a moderator approved. Pending, reviewed and rejected reports never
+contribute. Every value returned is a count or a coarse label — there is no report id,
+reference code, description, route, registration number or exact coordinate.
+
+- `GET /api/safety/intelligence` — public. Filters every cluster, category, transport,
+time band and journey-mode group through `SAFETY_MIN_REPORTS` (floor 3, ceiling 20) and
+reports how many groups were withheld as a number only.
+- `GET /api/admin/analytics` — staff only (`X-Moderator-Token`). Same aggregates, but
+below-threshold area groups are included and marked `publicVisible: false` so reviewers
+can see why a pattern is not on the map yet.
+
+Privacy rules applied in `server/src/lib/intelligence.js`:
+
+- Reports carry only a ~550 m grid cell (`area_key`, `grid_lat`, `grid_lng`), computed
+  from the optional coordinates at submission. The selected point itself is never stored.
+- Every published group needs at least the configured number of approved reports. Small
+  groups are withheld rather than shown with a count of one or two.
+- A group combines at most area + category + transport; the four dimensions are never
+  cross-tabulated at once, and report timestamps are reduced to a date.
+- `moderator_approved`, `community_submitted` and `synthetic_demo` provenance are returned
+  separately and never summed. Approval means the report passed review, not that an
+  incident was independently proven, and the API and UI say so.
+
+## First-Hours Support Guide
+
+`GET /api/support/first-hours` returns the guide content in English and Amharic, the five
+time options, and the verified directory. The client renders it in the protected space
+under **First-Hours Guide**; the selection is held in React state and never sent, stored in
+browser storage or written to a log.
+
+Content status: `server/src/lib/supportGuide.js` sets `reviewStatus:
+"awaiting_clinical_review"` and tags every section with the same status. The draft contains
+no deadlines, doses, treatment instructions or facility contact details; those must be
+supplied and approved by qualified Ethiopian clinicians and GBV specialists before the
+status is changed. The interface shows the review banner on every section.
+
+The guide states that care, examination and support remain available after 72 hours and
+does not claim that evidence collection becomes impossible after any time.
+
+### Verified support directory
+
+`support_directory` starts empty and nothing is seeded — no organisation, phone number or
+service is invented. Only rows with `verification_status = 'verified'` are returned by
+`GET /api/support/directory` and `/api/support/first-hours`. To publish a listing, confirm
+the details directly with the organisation, then store them with the reviewer's name and
+time:
+
+```sql
+insert into support_directory
+  (organisation_name, organisation_name_am, service_type, area, address, phone,
+   hours, languages, services, verification_status, verified_at, verified_by)
+values
+  ('<confirmed name>', '<confirmed Amharic name>', 'medical', '<area>', '<address>',
+   '<confirmed phone>', '<confirmed hours>', array['am', 'en'], '<confirmed services>',
+   'verified', now(), '<reviewer>');
+```
+
+`service_type` is one of `medical`, `psychological`, `legal`, `shelter`, `hotline`, `other`.
+An unconfirmed row can be stored as `unverified`; it will not be published.
 
 ## Getting Started
 

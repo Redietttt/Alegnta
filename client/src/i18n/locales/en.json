@@ -166,6 +166,7 @@
     "nav": {
       "home": "Overview",
       "report": "Incident Reporting",
+      "support": "First-Hours Guide",
       "safety": "Safety Information",
       "map": "Community Map"
     },
@@ -174,6 +175,11 @@
         "title": "Incident Reporting",
         "description": "Submit an anonymous report — no account, name or phone number — with an optional description, transport type, time and area.",
         "action": "Open Reporting"
+      },
+      "support": {
+        "title": "First-Hours Support Guide",
+        "description": "Choose how long it has been and read what medical, emotional and legal support may be available. No account or report needed.",
+        "action": "Open the Guide"
       },
       "safety": {
         "title": "Safety Information",
@@ -322,6 +328,33 @@
           ]
         }
       ]
+    },
+    "firstHours": {
+      "title": "First-Hours Support Guide",
+      "subtitle": "Understand what medical and support options may be available after sexual violence or harassment. You can read this without an account or a report.",
+      "reviewBadge": "Awaiting clinical review",
+      "chooseLabel": "How long has it been?",
+      "chooseHelp": "Choose the closest option. Nothing you choose here is saved or sent anywhere.",
+      "keepNote": "This selection stays in this browser tab only. It is never sent to the server.",
+      "selectedLabel": "You selected",
+      "after72Title": "If more than 72 hours have passed",
+      "sectionsTitle": "Support options",
+      "sectionsSubtitle": "Each option below is explained in general terms. A qualified health worker or support service can tell you what applies to you.",
+      "loading": "Loading the support guide…",
+      "error": "Could not load the support guide. Check your connection and try again.",
+      "retry": "Try again",
+      "directoryTitle": "Verified support directory",
+      "directorySubtitle": "Ethiopian healthcare facilities and support organisations whose details have been confirmed with them.",
+      "directoryEmpty": "No verified listings yet",
+      "directoryEmptyHint": "Listings are added only after the organisation's services and contact details are confirmed directly with them. If you need help now, contact a hospital, health centre or a trusted support service.",
+      "verified": "Verified",
+      "verifiedListing": "verified listing",
+      "verifiedListings": "verified listings",
+      "directoryArea": "Area",
+      "directoryAddress": "Address",
+      "directoryPhone": "Phone",
+      "directoryHours": "Hours",
+      "privacyTitle": "Privacy of this guide"
     },
     "mapView": {
       "title": "Community Map",

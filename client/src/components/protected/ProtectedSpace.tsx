@@ -1,10 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import type { Language, TranslationDictionary } from '../../i18n';
 import { CommunityMapView } from './CommunityMapView';
+import { FirstHoursGuideView } from './FirstHoursGuideView';
 import { IncidentReportView } from './IncidentReportView';
 import { SafetyInfoView } from './SafetyInfoView';
 
-export type ProtectedSection = 'home' | 'report' | 'safety' | 'map';
+export type ProtectedSection = 'home' | 'report' | 'support' | 'safety' | 'map';
 
 export interface ProtectedSectionRenderProps {
   language: Language;
@@ -23,7 +24,7 @@ interface ProtectedSpaceProps {
   renderMap?: (props: ProtectedSectionRenderProps) => ReactNode;
 }
 
-const NAV_SECTIONS: ProtectedSection[] = ['home', 'report', 'safety', 'map'];
+const NAV_SECTIONS: ProtectedSection[] = ['home', 'report', 'support', 'safety', 'map'];
 
 export function ProtectedSpace({
   language,
@@ -155,8 +156,8 @@ export function ProtectedSpace({
               </div>
             </section>
 
-            <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              {(['report', 'safety', 'map'] as const).map((cardKey) => {
+            <section className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+              {(['report', 'support', 'safety', 'map'] as const).map((cardKey) => {
                 const card = t.protected.cards[cardKey];
                 return (
                   <article
@@ -191,6 +192,9 @@ export function ProtectedSpace({
           ) : (
             <IncidentReportView language={language} t={t} />
           ))}
+        {activeSection === 'support' && (
+          <FirstHoursGuideView language={language} t={t} />
+        )}
         {activeSection === 'safety' &&
           (renderSafety ? (
             renderSafety(sectionRenderProps)
