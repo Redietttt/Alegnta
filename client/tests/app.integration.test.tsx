@@ -141,7 +141,9 @@ describe('Alegnta full user journey, i18n, and privacy', () => {
     ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Community Map' }));
-    expect(screen.getByText('Bole Primary Health & Care Clinic')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Reported concern areas' })
+    ).toBeInTheDocument();
 
     // 6. Quick Exit returns to period tracker in English and clears in-memory draft
     fireEvent.click(screen.getByRole('button', { name: 'Quick Exit' }));

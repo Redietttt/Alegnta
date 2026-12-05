@@ -23,3 +23,93 @@
     font-family: inherit;
   }
 }
+
+/* Feature 3 — calm teal/slate surfaces shared by the safety map module. */
+.card-surface {
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(249, 252, 251, 0.96) 100%
+  );
+}
+
+.btn-primary {
+  color: #ffffff;
+  background-image: linear-gradient(135deg, #17796a 0%, #227f86 54%, #37699b 100%);
+  box-shadow: 0 1px 2px rgba(15, 60, 66, 0.16);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-image: linear-gradient(135deg, #136a5c 0%, #1d7180 54%, #305d8c 100%);
+}
+
+.btn-primary:disabled {
+  opacity: 0.65;
+  box-shadow: none;
+}
+
+.badge-demo {
+  background-image: linear-gradient(135deg, #fef3c7 0%, #fde8bd 100%);
+  color: #92400e;
+  border: 1px solid #f3d38a;
+}
+
+/* Leaflet */
+.safety-map .leaflet-container {
+  font-family: inherit;
+  background: #e7efec;
+}
+
+.safety-map .leaflet-control-attribution {
+  font-size: 10px;
+  padding: 2px 6px;
+  color: #475569;
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 6px 0 0 0;
+}
+
+.safety-map .leaflet-control-attribution a {
+  color: #0f766e;
+}
+
+.safety-map .leaflet-bar a {
+  color: #115e59;
+}
+
+.safety-map .leaflet-tooltip {
+  padding: 8px 10px;
+  color: #12332f;
+  font-size: 12px;
+  line-height: 1.5;
+  border: 1px solid #d8e5e1;
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(15, 42, 42, 0.12);
+}
+
+.safety-map .leaflet-tooltip strong {
+  font-weight: 600;
+}
+
+.safety-map.is-picking .leaflet-container {
+  cursor: crosshair;
+}
+
+.safety-map .leaflet-interactive:focus-visible {
+  outline: none;
+}
+
+.safety-map .leaflet-container:focus-visible {
+  outline: 2px solid #2c7f96;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

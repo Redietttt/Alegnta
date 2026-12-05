@@ -6,6 +6,8 @@ import { config } from './config.js';
 import healthRouter from './routes/health.js';
 import incidentsRouter from './routes/incidents.js';
 import preferencesRouter from './routes/preferences.js';
+import safetyRouter from './routes/safety.js';
+import moderationRouter from './routes/moderation.js';
 
 export function createApp({ clientUrl, allowedOrigins = config.allowedOrigins } = {}) {
   const app = express();
@@ -27,8 +29,9 @@ export function createApp({ clientUrl, allowedOrigins = config.allowedOrigins } 
   app.use(
     cors({
       origin: origins,
-      methods: ['GET', 'POST', 'PUT', 'OPTIONS'],
-      allowedHeaders: ['Content-Type'],
+      // PATCH is used by the moderator endpoints; the token travels in a header.
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'X-Moderator-Token'],
       credentials: true,
       maxAge: 600,
     }),
@@ -67,6 +70,8 @@ export function createApp({ clientUrl, allowedOrigins = config.allowedOrigins } 
   app.use('/api/health', healthRouter);
   app.use('/api/preferences', preferencesRouter);
   app.use('/api/incidents', incidentsRouter);
+  app.use('/api/safety/moderation', moderationRouter);
+  app.use('/api/safety', safetyRouter);
 
   app.use((_req, res) => {
     res.status(404).json({ error: 'not_found' });
@@ -80,6 +85,22 @@ export function createApp({ clientUrl, allowedOrigins = config.allowedOrigins } 
     if (error?.type === 'entity.parse.failed') {
       return res.status(400).json({ error: 'invalid_json' });
     }
+
+    // A reachable API without a migrated database is a service condition, not a
+    // bug: the safety map and incident receipts both need PostgreSQL.
+    const databaseUnavailable = [
+      'ECONNREFUSED',
+      'ENOTFOUND',
+      'ETIMEDOUT',
+      '28P01',
+      '3D000',
+      '42P01',
+    ];
+    if (databaseUnavailable.includes(error?.code)) {
+      console.error('[error] database unavailable:', error.code);
+      return res.status(503).json({ error: 'database_unavailable' });
+    }
+
     console.error('[error]', error?.name ?? 'Error', error?.status ?? 500);
     return res.status(500).json({ error: 'internal_error' });
   });

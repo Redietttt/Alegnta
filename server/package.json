@@ -7,7 +7,9 @@
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
     "migrate": "node src/db/migrate.js",
-    "test": "node --test test/api.test.js"
+    "test": "node --test test/api.test.js",
+    "db:setup": "node scripts/setup-db.js",
+    "db:seed:demo": "node scripts/seed-demo.js"
   },
   "dependencies": {
     "cors": "^2.8.5",

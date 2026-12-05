@@ -1,0 +1,47 @@
+import type { NewReportPayload, ReportReceipt, SafetyMapResponse } from '../types/safety';
+
+interface MapFilters {
+  category?: string;
+  transport?: string;
+}
+
+async function readError(response: Response, fallback: string) {
+  try {
+    const body: { error?: string } = await response.json();
+    return typeof body.error === 'string' ? body.error : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export async function fetchSafetyMap(filters: MapFilters, signal?: AbortSignal) {
+  const search = new URLSearchParams();
+  if (filters.category) search.set('category', filters.category);
+  if (filters.transport) search.set('transport', filters.transport);
+
+  const queryString = search.toString();
+  const response = await fetch(`/api/safety/map${queryString ? `?${queryString}` : ''}`, {
+    signal,
+    headers: { Accept: 'application/json' },
+  });
+
+  if (!response.ok) {
+    throw new Error(await readError(response, 'Could not load the safety map.'));
+  }
+
+  return (await response.json()) as SafetyMapResponse;
+}
+
+export async function submitSafetyReport(payload: NewReportPayload) {
+  const response = await fetch('/api/safety/reports', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    throw new Error(await readError(response, 'Could not send your report.'));
+  }
+
+  return (await response.json()) as ReportReceipt;
+}

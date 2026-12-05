@@ -6,6 +6,7 @@ import { DayLogPanel } from './components/DayLogPanel';
 import { Header } from './components/Header';
 import { MenstrualCalendar } from './components/MenstrualCalendar';
 import { ProtectedSpace } from './components/protected/ProtectedSpace';
+import SafetyMapView from './components/SafetyMapView';
 import { getTranslations, type Language } from './i18n';
 import type { CycleState, DayEntry, FlowLevel, SymptomKey } from './types/cycle';
 import {
@@ -249,6 +250,7 @@ export default function App() {
         t={t}
         onChangeLanguage={(lang) => void handleChangeLanguage(lang)}
         onQuickExit={() => setIsProtectedOpen(false)}
+        renderMap={() => <SafetyMapView />}
       />
     );
   }
