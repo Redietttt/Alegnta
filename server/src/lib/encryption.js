@@ -46,3 +46,47 @@ export function decryptField(payload, associatedData) {
     decipher.final(),
   ]).toString('utf8');
 }
+
+const BUFFER_VERSION = 1;
+const AUTH_TAG_BYTES = 16;
+
+/**
+ * Encrypts binary payloads (such as uploaded verification documents) with
+ * AES-256-GCM and binds the ciphertext to `associatedData`.
+ */
+export function encryptBuffer(plainBuffer, associatedData) {
+  if (!Buffer.isBuffer(plainBuffer) || plainBuffer.length === 0) {
+    throw new Error('Plaintext buffer is required');
+  }
+
+  const iv = randomBytes(IV_BYTES);
+  const cipher = createCipheriv(ALGORITHM, config.encryptionKey, iv);
+  cipher.setAAD(Buffer.from(associatedData, 'utf8'));
+
+  const ciphertext = Buffer.concat([cipher.update(plainBuffer), cipher.final()]);
+  const authTag = cipher.getAuthTag();
+
+  return Buffer.concat([Buffer.from([BUFFER_VERSION]), iv, authTag, ciphertext]);
+}
+
+/** Decrypts a binary payload encrypted by `encryptBuffer`. */
+export function decryptBuffer(payloadBuffer, associatedData) {
+  if (!Buffer.isBuffer(payloadBuffer) || payloadBuffer.length <= 1 + IV_BYTES + AUTH_TAG_BYTES) {
+    throw new Error('Unsupported encrypted buffer format');
+  }
+
+  const version = payloadBuffer.readUInt8(0);
+  if (version !== BUFFER_VERSION) {
+    throw new Error('Unsupported encrypted buffer version');
+  }
+
+  const iv = payloadBuffer.subarray(1, 1 + IV_BYTES);
+  const authTag = payloadBuffer.subarray(1 + IV_BYTES, 1 + IV_BYTES + AUTH_TAG_BYTES);
+  const ciphertext = payloadBuffer.subarray(1 + IV_BYTES + AUTH_TAG_BYTES);
+
+  const decipher = createDecipheriv(ALGORITHM, config.encryptionKey, iv);
+  decipher.setAAD(Buffer.from(associatedData, 'utf8'));
+  decipher.setAuthTag(authTag);
+
+  return Buffer.concat([decipher.update(ciphertext), decipher.final()]);
+}

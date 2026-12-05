@@ -1,5 +1,11 @@
 import type { AdminAnalytics } from '../types/intelligence';
 import type {
+  AdminOrganizationDetail,
+  AdminOrganizationPage,
+  OrganizationProfile,
+  VerificationStatus,
+} from '../types/organizations';
+import type {
   AdminFilters,
   AdminReportDetail,
   AdminReportPage,
@@ -97,4 +103,56 @@ export function fetchAuditLog(token: string, page: number, pageSize = 20) {
 
 export function fetchAdminAnalytics(token: string) {
   return request<AdminAnalytics>(token, '/analytics');
+}
+
+export function fetchAdminOrganizations(
+  token: string,
+  filters: { status?: string; type?: string; q?: string },
+  page = 1,
+  pageSize = 10,
+) {
+  const params = new URLSearchParams();
+  if (filters.status) params.set('status', filters.status);
+  if (filters.type) params.set('type', filters.type);
+  if (filters.q) params.set('q', filters.q);
+  params.set('page', String(page));
+  params.set('pageSize', String(pageSize));
+  return request<AdminOrganizationPage>(token, `/organizations?${params.toString()}`);
+}
+
+export function fetchAdminOrganizationDetail(token: string, id: string) {
+  return request<AdminOrganizationDetail>(token, `/organizations/${id}`);
+}
+
+export async function downloadAdminOrganizationDocument(
+  token: string,
+  orgId: string,
+  docId: string,
+) {
+  const response = await fetch(`/api/admin/organizations/${orgId}/documents/${docId}`, {
+    headers: {
+      'X-Moderator-Token': token,
+    },
+  });
+  if (!response.ok) {
+    throw new AdminApiError('Could not download the document.', response.status);
+  }
+  return response.blob();
+}
+
+export async function updateAdminOrganizationVerification(
+  token: string,
+  id: string,
+  status: VerificationStatus,
+  notes: string | null,
+) {
+  const res = await request<{ organization: OrganizationProfile }>(
+    token,
+    `/organizations/${id}/verification`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({ status, notes }),
+    },
+  );
+  return res.organization;
 }

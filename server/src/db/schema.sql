@@ -174,3 +174,142 @@ create table if not exists support_directory (
 
 create index if not exists support_directory_verified_idx
   on support_directory (verification_status, service_type);
+
+-- Feature 5 (Organization Registration & Verification):
+-- Organizations register with account credentials, profile details, optional
+-- registration/license info (encrypted at rest), and optional supporting documents.
+-- Accounts always start as 'pending_verification' and only appear in the public
+-- support directory once an administrator sets verification_status = 'verified'.
+create table if not exists organizations (
+  id uuid primary key default gen_random_uuid(),
+  email text not null unique,
+  password_hash text not null,
+  name text not null,
+  name_am text,
+  organization_type text not null,
+  registration_info_ciphertext text,
+  has_registration_info boolean not null default false,
+  description text not null,
+  region text not null,
+  city text not null,
+  physical_address text not null,
+  contact_email text not null,
+  contact_phone text not null,
+  website_or_social text,
+  services_offered text[] not null default '{}',
+  languages_supported text[] not null default '{}',
+  verification_status text not null default 'pending_verification',
+  verification_notes text,
+  verified_at timestamptz,
+  verified_by text,
+  reviewed_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint organizations_type_check check (
+    organization_type in (
+      'womens_support',
+      'charity',
+      'ngo',
+      'legal_aid',
+      'healthcare',
+      'counselling',
+      'shelter',
+      'hotline',
+      'other'
+    )
+  ),
+  constraint organizations_verification_status_check check (
+    verification_status in ('pending_verification', 'verified', 'rejected')
+  )
+);
+
+create index if not exists organizations_status_created_idx
+  on organizations (verification_status, created_at desc);
+create index if not exists organizations_type_idx
+  on organizations (organization_type);
+
+-- Uploaded supporting documentation for organization verification.
+-- File payloads are stored AES-256-GCM encrypted and are accessible only to
+-- the owning authenticated organization or an authenticated administrator.
+create table if not exists organization_documents (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references organizations (id) on delete cascade,
+  original_filename text not null,
+  mime_type text not null,
+  file_size integer not null,
+  document_label text,
+  content_ciphertext bytea not null,
+  uploaded_at timestamptz not null default now(),
+  constraint organization_documents_size_check check (file_size > 0 and file_size <= 5242880)
+);
+
+create index if not exists organization_documents_org_idx
+  on organization_documents (organization_id, uploaded_at desc);
+
+-- Support services managed by organizations in their dashboard.
+-- Services are only visible publicly when BOTH the parent organization is
+-- 'verified' AND is_published = true.
+create table if not exists organization_services (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references organizations (id) on delete cascade,
+  title text not null,
+  category text not null,
+  description text not null,
+  availability_hours text,
+  contact_phone text,
+  contact_email text,
+  languages text[] not null default '{}',
+  is_published boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint organization_services_category_check check (
+    category in (
+      'medical',
+      'psychological',
+      'legal',
+      'shelter',
+      'hotline',
+      'womens_support',
+      'counselling',
+      'other'
+    )
+  )
+);
+
+create index if not exists organization_services_org_idx
+  on organization_services (organization_id, created_at desc);
+create index if not exists organization_services_published_idx
+  on organization_services (organization_id, is_published);
+
+-- Server-side opaque sessions for authenticated organization accounts.
+create table if not exists organization_sessions (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references organizations (id) on delete cascade,
+  token_hash text not null unique,
+  expires_at timestamptz not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists organization_sessions_org_idx
+  on organization_sessions (organization_id);
+create index if not exists organization_sessions_expires_idx
+  on organization_sessions (expires_at);
+
+-- Audit log for administrator review of organization applications and documents.
+create table if not exists organization_audit_log (
+  id bigserial primary key,
+  organization_id uuid references organizations (id) on delete set null,
+  organization_name text,
+  action text not null,
+  from_status text,
+  to_status text,
+  actor text not null default 'moderator',
+  note text,
+  created_at timestamptz not null default now(),
+  constraint organization_audit_log_action_check check (
+    action in ('application_viewed', 'document_viewed', 'status_changed')
+  )
+);
+
+create index if not exists organization_audit_log_org_idx
+  on organization_audit_log (organization_id, created_at desc);

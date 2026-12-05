@@ -8,6 +8,10 @@ import { MenstrualCalendar } from './components/MenstrualCalendar';
 import { ProtectedSpace } from './components/protected/ProtectedSpace';
 import SafetyMapView from './components/SafetyMapView';
 import AdminConsole from './components/admin/AdminConsole';
+import {
+  OrganizationPortal,
+  type OrganizationPortalTab,
+} from './components/organizations/OrganizationPortal';
 import { getTranslations, type Language } from './i18n';
 import type { CycleState, DayEntry, FlowLevel, SymptomKey } from './types/cycle';
 import {
@@ -39,6 +43,7 @@ export default function App() {
   const [language, setLanguage] = useState<Language>(() => loadSessionLanguage());
   const userChangedLanguageRef = useRef(false);
   const [isProtectedOpen, setIsProtectedOpen] = useState(false);
+  const [pathname, setPathname] = useState(() => window.location.pathname);
 
   const [cycleState, setCycleState] = useState<CycleState>(() => loadCycleSession());
   const [selectedDateKey, setSelectedDateKey] = useState<string>(todayKey);
@@ -85,6 +90,14 @@ export default function App() {
   useEffect(() => {
     saveCycleSession(cycleState);
   }, [cycleState]);
+
+  useEffect(() => {
+    function handlePopState() {
+      setPathname(window.location.pathname);
+    }
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   async function handleChangeLanguage(nextLanguage: Language) {
     userChangedLanguageRef.current = true;
@@ -246,8 +259,35 @@ export default function App() {
 
   // Staff console: a separate surface with its own token gate. It shares the API
   // base but none of the survivor-side state.
-  if (/^\/admin\/?$/.test(window.location.pathname)) {
+  function navigateTo(nextPath: string) {
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, '', nextPath);
+      setPathname(nextPath);
+    }
+  }
+
+  if (/^\/admin\/?$/.test(pathname)) {
     return <AdminConsole />;
+  }
+
+  if (/^\/organizations(\/(directory|register|login|dashboard))?\/?$/.test(pathname)) {
+    let activeTab: OrganizationPortalTab = 'directory';
+    if (pathname.startsWith('/organizations/register')) activeTab = 'register';
+    else if (pathname.startsWith('/organizations/login')) activeTab = 'login';
+    else if (pathname.startsWith('/organizations/dashboard')) activeTab = 'dashboard';
+
+    return (
+      <OrganizationPortal
+        language={language}
+        t={t}
+        activeTab={activeTab}
+        onNavigateTab={(tab) =>
+          navigateTo(tab === 'directory' ? '/organizations/directory' : `/organizations/${tab}`)
+        }
+        onChangeLanguage={(lang) => void handleChangeLanguage(lang)}
+        onBackToApp={() => navigateTo('/')}
+      />
+    );
   }
 
   if (isProtectedOpen) {
@@ -357,6 +397,30 @@ export default function App() {
         <div className="mx-auto max-w-5xl space-y-2 px-4 py-5 text-xs leading-relaxed text-stone-500 sm:px-6">
           <p>{t.footer.privacyNote}</p>
           <p>{t.footer.disclaimer}</p>
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-stone-500">
+            <span>{t.footer.orgPortalLabel}</span>
+            <button
+              type="button"
+              onClick={() => navigateTo('/organizations/directory')}
+              className="underline hover:text-stone-800"
+            >
+              {t.footer.orgDirectory}
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateTo('/organizations/register')}
+              className="underline hover:text-stone-800"
+            >
+              {t.footer.orgRegister}
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateTo('/organizations/login')}
+              className="underline hover:text-stone-800"
+            >
+              {t.footer.orgLogin}
+            </button>
+          </p>
         </div>
       </footer>
     </div>

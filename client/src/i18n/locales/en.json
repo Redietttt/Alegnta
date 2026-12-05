@@ -150,7 +150,11 @@
   },
   "footer": {
     "privacyNote": "Privacy notice: Menstrual dates, flow, and symptom logs stay strictly in your current browser session and are never sent to a server. Close the tab or tap Clear Data to remove everything.",
-    "disclaimer": "Estimates are for general informational wellness tracking and are not medical advice or contraception."
+    "disclaimer": "Estimates are for general informational wellness tracking and are not medical advice or contraception.",
+    "orgPortalLabel": "Support organizations:",
+    "orgDirectory": "Support directory",
+    "orgRegister": "Register organization",
+    "orgLogin": "Organization sign in"
   },
   "protected": {
     "badge": "Protected Space",
@@ -354,6 +358,13 @@
       "directoryAddress": "Address",
       "directoryPhone": "Phone",
       "directoryHours": "Hours",
+      "directoryEmail": "Email",
+      "directoryWebsite": "Website",
+      "directoryLanguages": "Languages",
+      "directoryServicesTitle": "Available support services",
+      "directoryOrgCta": "Are you a support organization, clinic, charity, or legal aid provider?",
+      "directoryOrgRegister": "Register your organization",
+      "directoryOrgLogin": "Organization sign in",
       "privacyTitle": "Privacy of this guide"
     },
     "mapView": {
@@ -393,6 +404,180 @@
           "hours": "Mon–Sat, 09:00–17:00"
         }
       ]
+    }
+  },
+  "organizations": {
+    "portalBadge": "Support Organizations",
+    "backToApp": "Back to Alegnta",
+    "nav": {
+      "directory": "Public Directory",
+      "register": "Register",
+      "login": "Sign in",
+      "dashboard": "Dashboard"
+    },
+    "types": {
+      "womens_support": "Women's support organization",
+      "charity": "Charity / humanitarian organization",
+      "ngo": "NGO / civil society",
+      "legal_aid": "Legal aid provider",
+      "healthcare": "Healthcare provider",
+      "counselling": "Counselling organization",
+      "shelter": "Safe house / shelter",
+      "hotline": "Helpline / hotline service",
+      "other": "Other support organization"
+    },
+    "serviceCategories": {
+      "medical": "Medical care",
+      "psychological": "Psychological support",
+      "legal": "Legal aid",
+      "shelter": "Shelter / safe housing",
+      "hotline": "Telephone helpline",
+      "womens_support": "Women's advocacy & support",
+      "counselling": "Counselling",
+      "other": "Other support service"
+    },
+    "statuses": {
+      "pending_verification": "Pending verification",
+      "verified": "Verified",
+      "rejected": "Rejected"
+    },
+    "directory": {
+      "title": "Verified Support Directory",
+      "subtitle": "Women's support organizations, charities, NGOs, legal aid, healthcare, and counselling providers verified by Alegnta.",
+      "verifiedOnlyNotice": "Only organizations whose details and applicable documentation have been reviewed and verified appear here.",
+      "searchLabel": "Search",
+      "searchPlaceholder": "Organization name, city, or service…",
+      "typeLabel": "Organization type",
+      "allTypes": "All types",
+      "regionLabel": "Region",
+      "regionPlaceholder": "e.g. Addis Ababa",
+      "languageLabel": "Language",
+      "languagePlaceholder": "e.g. Amharic",
+      "clearFilters": "Clear filters",
+      "loading": "Loading verified organizations…",
+      "error": "Could not load the support directory. Please try again.",
+      "emptyTitle": "No verified organizations match these filters",
+      "emptyHint": "Only organizations that have completed verification appear in the public directory.",
+      "verifiedCount": "{count} verified organizations",
+      "addressLabel": "Address",
+      "contactLabel": "Contact",
+      "languagesLabel": "Languages",
+      "servicesOfferedLabel": "Areas of support",
+      "publishedServicesLabel": "Published support services",
+      "websiteLabel": "Website / page"
+    },
+    "register": {
+      "title": "Register a Support Organization",
+      "subtitle": "Create an account so your organization can be verified and publish support services to the public directory.",
+      "orgDetailsTitle": "Organization details",
+      "nameLabel": "Organization name",
+      "nameAmLabel": "Organization name in Amharic (optional)",
+      "typeLabel": "Organization type",
+      "registrationInfoLabel": "Registration or license information (where applicable)",
+      "registrationInfoHelp": "Optional. Enter any applicable registration number, license reference, or issuing body. Alegnta does not mandate a fixed registration format; administrators review applicable documentation.",
+      "registrationInfoPlaceholder": "e.g. Registration / license reference and issuing authority, if applicable",
+      "descriptionLabel": "Description of services",
+      "descriptionPlaceholder": "Describe the support services your organization provides, who you serve, and how people can access help.",
+      "locationTitle": "Location & contact information",
+      "regionLabel": "Region",
+      "cityLabel": "City",
+      "addressLabel": "Physical address",
+      "contactEmailLabel": "Public contact email",
+      "contactPhoneLabel": "Contact phone",
+      "websiteLabel": "Website or social media page (optional)",
+      "websitePlaceholder": "https://...",
+      "servicesAndLanguagesTitle": "Services offered & languages supported",
+      "servicesLabel": "Services offered",
+      "servicesHelp": "Select from common services or add your own.",
+      "customServicePlaceholder": "Add a service (e.g. Safe shelter referral)",
+      "addButton": "Add",
+      "languagesLabel": "Languages supported",
+      "languagesHelp": "Select supported languages or add another.",
+      "customLanguagePlaceholder": "Add another language",
+      "documentsTitle": "Supporting documentation (optional)",
+      "documentsHelp": "Upload applicable registration, license, or authorization documents for administrator review (PDF, PNG, JPG, or WebP, up to 5 MB). Documents are encrypted at rest and never published publicly.",
+      "documentLabelInput": "Document description (optional)",
+      "documentLabelPlaceholder": "e.g. Registration certificate or operating license",
+      "accountTitle": "Secure organization account",
+      "accountEmailLabel": "Account login email",
+      "accountEmailHelp": "Used only to sign in to your organization dashboard. It is never displayed publicly.",
+      "passwordLabel": "Password",
+      "passwordHelp": "At least 8 characters, including letters and at least one number.",
+      "confirmPasswordLabel": "Confirm password",
+      "submit": "Register organization",
+      "submitting": "Creating account…",
+      "haveAccount": "Already registered?",
+      "signInLink": "Sign in to your dashboard",
+      "errors": {
+        "passwordMismatch": "Passwords do not match.",
+        "passwordWeak": "Password must be at least 8 characters and include letters and numbers.",
+        "servicesRequired": "Select or add at least one service offered.",
+        "languagesRequired": "Select or add at least one supported language.",
+        "emailTaken": "An organization account with this login email already exists.",
+        "invalidFields": "Please check the highlighted fields and try again.",
+        "network": "Could not reach the server. Please try again."
+      }
+    },
+    "login": {
+      "title": "Organization Sign In",
+      "subtitle": "Sign in to check your verification status, update your profile, and manage support services.",
+      "emailLabel": "Account email",
+      "passwordLabel": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "noAccount": "Need to register your organization?",
+      "registerLink": "Create an organization account",
+      "errors": {
+        "invalid": "Invalid email or password.",
+        "tooMany": "Too many sign-in attempts. Please wait and try again.",
+        "network": "Could not reach the server. Please try again."
+      }
+    },
+    "dashboard": {
+      "title": "Organization Dashboard",
+      "signOut": "Sign out",
+      "loading": "Loading organization dashboard…",
+      "authRequiredTitle": "Sign in required",
+      "authRequiredBody": "You must sign in with an organization account to access this dashboard.",
+      "statusBanners": {
+        "pending_verification": "Your application is pending administrator verification. Only verified organizations appear in the public support directory. You can still update your profile, upload documentation, and prepare draft services.",
+        "verified": "Your organization is verified and visible in the public support directory. You can publish and manage your support services and contact details below.",
+        "rejected": "Your organization verification was rejected. Review the administrator notes below, update your profile or supporting documentation if needed, and contact the administrators for re-review."
+      },
+      "adminNotesLabel": "Administrator review notes",
+      "tabs": {
+        "profile": "Profile & Contact",
+        "services": "Support Services",
+        "documents": "Verification Documents"
+      },
+      "profileSave": "Save profile changes",
+      "profileSaving": "Saving…",
+      "profileSaved": "Organization profile updated.",
+      "servicesSectionTitle": "Manage Support Services",
+      "publishLockedNotice": "Publishing services to the public directory is enabled only after your organization is verified. You can save service drafts below in the meantime.",
+      "addServiceTitle": "Add a support service",
+      "serviceTitleLabel": "Service title",
+      "serviceCategoryLabel": "Category",
+      "serviceDescriptionLabel": "Service description",
+      "serviceHoursLabel": "Availability hours (optional)",
+      "servicePhoneLabel": "Service phone (optional)",
+      "serviceEmailLabel": "Service email (optional)",
+      "servicePublishLabel": "Publish this service in the public support directory",
+      "addServiceSubmit": "Add service",
+      "addingService": "Saving service…",
+      "publishToggle": "Publish",
+      "unpublishToggle": "Unpublish",
+      "publishedBadge": "Published",
+      "draftBadge": "Draft",
+      "deleteService": "Remove",
+      "noServices": "No support services added yet.",
+      "documentsSectionTitle": "Supporting Documentation",
+      "documentsProtectedNote": "Uploaded files are encrypted at rest and restricted to your account and authorized administrators.",
+      "uploadDocButton": "Upload document",
+      "uploadingDoc": "Uploading…",
+      "downloadDoc": "Download",
+      "deleteDoc": "Delete",
+      "noDocuments": "No supporting documents uploaded yet."
     }
   }
 }

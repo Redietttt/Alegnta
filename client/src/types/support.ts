@@ -1,3 +1,5 @@
+import type { OrganizationService } from './organizations';
+
 export type GuideLanguage = 'en' | 'am';
 
 export interface LocalisedText {
@@ -37,12 +39,20 @@ export interface SupportDirectoryEntry {
   nameAm: string | null;
   serviceType: string;
   serviceLabel: string;
+  serviceLabelAm?: string;
+  organizationType?: string;
   area: string | null;
+  region?: string | null;
+  city?: string | null;
   address: string | null;
   phone: string | null;
+  email?: string | null;
+  websiteOrSocial?: string | null;
   hours: string | null;
   languages: string[];
   services: string | null;
+  description?: string | null;
+  publishedServices?: OrganizationService[];
   verifiedAt: string | null;
 }
 

@@ -78,9 +78,20 @@ function DirectoryPanel({
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-teal-800">
-                  {service ? (language === 'am' ? service.labelAm : service.label) : entry.serviceLabel}
+                  {entry.serviceLabelAm && language === 'am'
+                    ? entry.serviceLabelAm
+                    : entry.organizationType
+                      ? entry.serviceLabel
+                      : service
+                        ? language === 'am'
+                          ? service.labelAm
+                          : service.label
+                        : entry.serviceLabel}
                 </p>
-                {entry.services && (
+                {entry.description && (
+                  <p className="mt-2 text-xs leading-relaxed text-stone-700">{entry.description}</p>
+                )}
+                {entry.services && !entry.description && (
                   <p className="mt-2 text-xs leading-relaxed text-stone-700">{entry.services}</p>
                 )}
                 <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 text-xs text-stone-600 sm:grid-cols-2">
@@ -106,18 +117,86 @@ function DirectoryPanel({
                       </dd>
                     </div>
                   )}
+                  {entry.email && (
+                    <div className="flex gap-1.5">
+                      <dt className="font-semibold text-stone-500">{copy.directoryEmail}:</dt>
+                      <dd>
+                        <a href={`mailto:${entry.email}`} className="text-teal-800 underline">
+                          {entry.email}
+                        </a>
+                      </dd>
+                    </div>
+                  )}
                   {entry.hours && (
                     <div className="flex gap-1.5">
                       <dt className="font-semibold text-stone-500">{copy.directoryHours}:</dt>
                       <dd>{entry.hours}</dd>
                     </div>
                   )}
+                  {entry.languages && entry.languages.length > 0 && (
+                    <div className="flex gap-1.5">
+                      <dt className="font-semibold text-stone-500">{copy.directoryLanguages}:</dt>
+                      <dd>{entry.languages.join(', ')}</dd>
+                    </div>
+                  )}
+                  {entry.websiteOrSocial && /^https?:\/\//i.test(entry.websiteOrSocial) && (
+                    <div className="flex gap-1.5 sm:col-span-2">
+                      <dt className="font-semibold text-stone-500">{copy.directoryWebsite}:</dt>
+                      <dd>
+                        <a
+                          href={entry.websiteOrSocial}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="break-all text-teal-800 underline"
+                        >
+                          {entry.websiteOrSocial}
+                        </a>
+                      </dd>
+                    </div>
+                  )}
                 </dl>
+                {entry.publishedServices && entry.publishedServices.length > 0 && (
+                  <div className="mt-3 border-t border-stone-100 pt-2.5">
+                    <p className="text-[11px] font-semibold text-stone-700">
+                      {copy.directoryServicesTitle}
+                    </p>
+                    <ul className="mt-1.5 space-y-1.5">
+                      {entry.publishedServices.map((svc) => (
+                        <li
+                          key={svc.id}
+                          className="rounded-lg bg-teal-50/50 px-3 py-2 text-xs text-stone-700"
+                        >
+                          <span className="font-semibold text-stone-900">{svc.title}</span>
+                          {svc.availabilityHours ? ` · ${svc.availabilityHours}` : ''}
+                          <p className="mt-0.5 text-[11px] text-stone-600">{svc.description}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </li>
             );
           })}
         </ul>
       )}
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50/70 px-4 py-3 text-xs text-stone-700">
+        <span>{copy.directoryOrgCta}</span>
+        <div className="flex flex-wrap gap-2">
+          <a
+            href="/organizations/register"
+            className="rounded-lg border border-teal-200 bg-white px-3 py-1.5 font-semibold text-teal-800 hover:bg-teal-50"
+          >
+            {copy.directoryOrgRegister}
+          </a>
+          <a
+            href="/organizations/login"
+            className="rounded-lg border border-stone-200 bg-white px-3 py-1.5 font-semibold text-stone-700 hover:bg-stone-100"
+          >
+            {copy.directoryOrgLogin}
+          </a>
+        </div>
+      </div>
     </section>
   );
 }

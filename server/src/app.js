@@ -13,6 +13,9 @@ import journeyReviewRouter from './routes/journeyReview.js';
 import preferencesRouter from './routes/preferences.js';
 import safetyRouter from './routes/safety.js';
 import moderationRouter from './routes/moderation.js';
+import organizationsRouter from './routes/organizations.js';
+import orgDashboardRouter from './routes/orgDashboard.js';
+import adminOrganizationsRouter from './routes/adminOrganizations.js';
 
 export function createApp({ clientUrl, allowedOrigins = config.allowedOrigins } = {}) {
   const app = express();
@@ -35,7 +38,7 @@ export function createApp({ clientUrl, allowedOrigins = config.allowedOrigins } 
     cors({
       origin: origins,
       // PATCH is used by the moderator endpoints; tokens travel in a header.
-      methods: ['GET', 'POST', 'PUT', 'PATCH', 'OPTIONS'],
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'X-Moderator-Token'],
       credentials: true,
       maxAge: 600,
@@ -63,7 +66,7 @@ export function createApp({ clientUrl, allowedOrigins = config.allowedOrigins } 
 
   const apiLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    limit: 120,
+    limit: 300,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
     handler: (_req, res) => {
@@ -76,7 +79,10 @@ export function createApp({ clientUrl, allowedOrigins = config.allowedOrigins } 
   app.use('/api/preferences', preferencesRouter);
   app.use('/api/incidents', incidentsRouter);
   app.use('/api/admin', adminAnalyticsRouter);
+  app.use('/api/admin/organizations', adminOrganizationsRouter);
   app.use('/api/admin', adminRouter);
+  app.use('/api/organizations', organizationsRouter);
+  app.use('/api/org', orgDashboardRouter);
   app.use('/api/safety/incidents', incidentSummaryRouter);
   app.use('/api/safety', intelligenceRouter);
   app.use('/api/support', supportRouter);

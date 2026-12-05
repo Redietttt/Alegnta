@@ -150,7 +150,11 @@
   },
   "footer": {
     "privacyNote": "የግላዊነት ማሳሰቢያ፡ የወር አበባ ቀናት፣ የፍሰት መጠን እና የምልክት መዝገቦች በዚህ የአሳሽ ክፍለ-ጊዜ ውስጥ ብቻ የሚቆዩ ሲሆን ወደ ማንኛውም ሰርቨር አይላኩም። መረጃውን ለማጥፋት መስኮቱን ይዝጉ ወይም «ውሂብ አጽዳ» የሚለውን ይጫኑ።",
-    "disclaimer": "ግምቶቹ ለአጠቃላይ የጤና መረጃ ክትትል ብቻ የተዘጋጁ ናቸው፤ የሕክምና ምክር ወይም የወሊድ መከላከያ አይደሉም።"
+    "disclaimer": "ግምቶቹ ለአጠቃላይ የጤና መረጃ ክትትል ብቻ የተዘጋጁ ናቸው፤ የሕክምና ምክር ወይም የወሊድ መከላከያ አይደሉም።",
+    "orgPortalLabel": "የድጋፍ ድርጅቶች፦",
+    "orgDirectory": "የድጋፍ ማውጫ",
+    "orgRegister": "ድርጅት መዝግብ",
+    "orgLogin": "የድርጅት መግቢያ"
   },
   "protected": {
     "badge": "የተጠበቀ ቦታ",
@@ -354,6 +358,13 @@
       "directoryAddress": "አድራሻ",
       "directoryPhone": "ስልክ",
       "directoryHours": "የስራ ሰዓት",
+      "directoryEmail": "ኢሜይል",
+      "directoryWebsite": "ድህረ ገጽ",
+      "directoryLanguages": "ቋንቋዎች",
+      "directoryServicesTitle": "የሚገኙ የድጋፍ አገልግሎቶች",
+      "directoryOrgCta": "የድጋፍ ድርጅት፣ ክሊኒክ፣ በጎ አድራጎት ወይም የህግ ድጋፍ አቅራቢ ነዎት?",
+      "directoryOrgRegister": "ድርጅትዎን ይመዝግቡ",
+      "directoryOrgLogin": "የድርጅት መግቢያ",
       "privacyTitle": "የዚህ መመሪያ ግላዊነት"
     },
     "mapView": {
@@ -393,6 +404,180 @@
           "hours": "ሰኞ–ቅዳሜ፣ 09:00–17:00"
         }
       ]
+    }
+  },
+  "organizations": {
+    "portalBadge": "የድጋፍ ድርጅቶች",
+    "backToApp": "ወደ አለኝታ ተመለስ",
+    "nav": {
+      "directory": "የህዝብ ማውጫ",
+      "register": "ምዝገባ",
+      "login": "ግባ",
+      "dashboard": "ዳሽቦርድ"
+    },
+    "types": {
+      "womens_support": "የሴቶች ድጋፍ ድርጅት",
+      "charity": "የበጎ አድራጎት ድርጅት",
+      "ngo": "መንግሥታዊ ያልሆነ ድርጅት (NGO)",
+      "legal_aid": "የህግ ድጋፍ አገልግሎት",
+      "healthcare": "የጤና አገልግሎት ሰጪ",
+      "counselling": "የምክር እና የስነ-ልቦና ድርጅት",
+      "shelter": "መጠለያ",
+      "hotline": "የስልክ እርዳታ መስመር",
+      "other": "ሌላ የድጋፍ ድርጅት"
+    },
+    "serviceCategories": {
+      "medical": "የህክምና አገልግሎት",
+      "psychological": "የስነ-ልቦና ድጋፍ",
+      "legal": "የህግ ድጋፍ",
+      "shelter": "መጠለያ",
+      "hotline": "የስልክ ድጋፍ",
+      "womens_support": "የሴቶች ድጋፍ",
+      "counselling": "የምክር አገልግሎት",
+      "other": "ሌላ ድጋፍ"
+    },
+    "statuses": {
+      "pending_verification": "ማረጋገጫ በመጠባበቅ ላይ",
+      "verified": "የተረጋገጠ",
+      "rejected": "ውድቅ የተደረገ"
+    },
+    "directory": {
+      "title": "የተረጋገጠ የድጋፍ ማውጫ",
+      "subtitle": "በአለኝታ የተረጋገጡ የሴቶች ድጋፍ ድርጅቶች፣ የበጎ አድራጎት ድርጅቶች፣ NGOዎች፣ የህግ ድጋፍ፣ የጤና እና የምክር አገልግሎት ሰጪዎች።",
+      "verifiedOnlyNotice": "ዝርዝራቸው እና ተገቢ ሰነዶቻቸው ተገምግመው የተረጋገጡ ድርጅቶች ብቻ እዚህ ይታያሉ።",
+      "searchLabel": "ፈልግ",
+      "searchPlaceholder": "የድርጅት ስም፣ ከተማ ወይም አገልግሎት…",
+      "typeLabel": "የድርጅቱ ዓይነት",
+      "allTypes": "ሁሉም ዓይነቶች",
+      "regionLabel": "ክልል",
+      "regionPlaceholder": "ለምሳሌ፦ አዲስ አበባ",
+      "languageLabel": "ቋንቋ",
+      "languagePlaceholder": "ለምሳሌ፦ አማርኛ",
+      "clearFilters": "ማጣሪያ አጽዳ",
+      "loading": "የተረጋገጡ ድርጅቶች በመጫን ላይ…",
+      "error": "የድጋፍ ማውጫውን መጫን አልተቻለም። እባክዎ እንደገና ይሞክሩ።",
+      "emptyTitle": "ከዚህ ማጣሪያ ጋር የሚስማማ የተረጋገጠ ድርጅት የለም",
+      "emptyHint": "ማረጋገጫ ያጠናቀቁ ድርጅቶች ብቻ በህዝብ ማውጫ ውስጥ ይታያሉ።",
+      "verifiedCount": "{count} የተረጋገጡ ድርጅቶች",
+      "addressLabel": "አድራሻ",
+      "contactLabel": "መገኛ",
+      "languagesLabel": "ቋንቋዎች",
+      "servicesOfferedLabel": "የድጋፍ ዘርፎች",
+      "publishedServicesLabel": "የታተሙ የድጋፍ አገልግሎቶች",
+      "websiteLabel": "ድህረ ገጽ / ገጽ"
+    },
+    "register": {
+      "title": "የድጋፍ ድርጅት ይመዝግቡ",
+      "subtitle": "ድርጅትዎ እንዲረጋገጥ እና የድጋፍ አገልግሎቶችን በህዝብ ማውጫ ላይ እንዲያሳትም መለያ ይፍጠሩ።",
+      "orgDetailsTitle": "የድርጅቱ ዝርዝር",
+      "nameLabel": "የድርጅቱ ስም",
+      "nameAmLabel": "የድርጅቱ ስም በአማርኛ (አማራጭ)",
+      "typeLabel": "የድርጅቱ ዓይነት",
+      "registrationInfoLabel": "የምዝገባ ወይም የፈቃድ መረጃ (አስፈላጊ ሲሆን)",
+      "registrationInfoHelp": "አማራጭ። የሚመለከተውን የምዝገባ ቁጥር፣ የፈቃድ ማጣቀሻ ወይም የሰጠውን አካል ያስገቡ። አለኝታ የተወሰነ የምዝገባ ቅርጽ አያስገድድም፤ አስተዳዳሪዎች ተገቢውን ሰነድ ይገመግማሉ።",
+      "registrationInfoPlaceholder": "ለምሳሌ፦ የምዝገባ ወይም የፈቃድ ቁጥር እና የሰጠው አካል (ካለ)",
+      "descriptionLabel": "የአገልግሎቶች መግለጫ",
+      "descriptionPlaceholder": "ድርጅትዎ የሚሰጣቸውን የድጋፍ አገልግሎቶች፣ የሚያገለግላቸውን ሰዎች እና እርዳታ እንዴት ማግኘት እንደሚቻል ይግለጹ።",
+      "locationTitle": "አካባቢ እና የመገኛ መረጃ",
+      "regionLabel": "ክልል",
+      "cityLabel": "ከተማ",
+      "addressLabel": "ትክክለኛ አድራሻ",
+      "contactEmailLabel": "የህዝብ መገኛ ኢሜይል",
+      "contactPhoneLabel": "የመገኛ ስልክ",
+      "websiteLabel": "ድህረ ገጽ ወይም የማህበራዊ ሚዲያ ገጽ (አማራጭ)",
+      "websitePlaceholder": "https://...",
+      "servicesAndLanguagesTitle": "የሚሰጡ አገልግሎቶች እና የሚደገፉ ቋንቋዎች",
+      "servicesLabel": "የሚሰጡ አገልግሎቶች",
+      "servicesHelp": "ከተለመዱ አገልግሎቶች ይምረጡ ወይም የራስዎን ያክሉ።",
+      "customServicePlaceholder": "አገልግሎት ያክሉ (ለምሳሌ፦ የመጠለያ ማገናኘት)",
+      "addButton": "ጨምር",
+      "languagesLabel": "የሚደገፉ ቋንቋዎች",
+      "languagesHelp": "የሚደገፉ ቋንቋዎችን ይምረጡ ወይም ሌላ ያክሉ።",
+      "customLanguagePlaceholder": "ሌላ ቋንቋ ያክሉ",
+      "documentsTitle": "የማረጋገጫ ሰነዶች (አማራጭ)",
+      "documentsHelp": "ለአስተዳዳሪ ግምገማ የሚሆን ተገቢ የምዝገባ ወይም የፈቃድ ሰነድ ይስቀሉ (PDF, PNG, JPG ወይም WebP፣ እስከ 5 MB)። ሰነዶች በምስጢር ይቀመጣሉ እና ለህዝብ አይታዩም።",
+      "documentLabelInput": "የሰነዱ መግለጫ (አማራጭ)",
+      "documentLabelPlaceholder": "ለምሳሌ፦ የምዝገባ ሰርተፊኬት ወይም የስራ ፈቃድ",
+      "accountTitle": "ደህንነቱ የተጠበቀ የድርጅት መለያ",
+      "accountEmailLabel": "የመለያ መግቢያ ኢሜይል",
+      "accountEmailHelp": "ወደ ድርጅት ዳሽቦርድዎ ለመግባት ብቻ ይጠቅማል። ለህዝብ በፍጹም አይታይም።",
+      "passwordLabel": "የይለፍ ቃል",
+      "passwordHelp": "ቢያንስ 8 ፊደላት፣ ፊደልና ቢያንስ አንድ ቁጥር ያካተተ።",
+      "confirmPasswordLabel": "የይለፍ ቃል ያረጋግጡ",
+      "submit": "ድርጅቱን መዝግብ",
+      "submitting": "መለያ በመፍጠር ላይ…",
+      "haveAccount": "ቀድሞ ተመዝግበዋል?",
+      "signInLink": "ወደ ዳሽቦርድዎ ይግቡ",
+      "errors": {
+        "passwordMismatch": "የይለፍ ቃሎቹ አይመሳሰሉም።",
+        "passwordWeak": "የይለፍ ቃሉ ቢያንስ 8 ቁምፊዎች ሆኖ ፊደላትንና ቁጥሮችን ማካተት አለበት።",
+        "servicesRequired": "ቢያንስ አንድ የሚሰጥ አገልግሎት ይምረጡ ወይም ያክሉ።",
+        "languagesRequired": "ቢያንስ አንድ የሚደገፍ ቋንቋ ይምረጡ ወይም ያክሉ።",
+        "emailTaken": "በዚህ የመግቢያ ኢሜይል የተመዘገበ ድርጅት ቀድሞ አለ።",
+        "invalidFields": "እባክዎ የተሳሳቱ መስኮችን ያረጋግጡና እንደገና ይሞክሩ።",
+        "network": "ሰርቨሩን ማግኘት አልተቻለም። እባክዎ እንደገና ይሞክሩ።"
+      }
+    },
+    "login": {
+      "title": "የድርጅት መግቢያ",
+      "subtitle": "የማረጋገጫ ሁኔታዎን ለማየት፣ መረጃዎን ለማዘመን እና የድጋፍ አገልግሎቶችን ለማስተዳደር ይግቡ።",
+      "emailLabel": "የመለያ ኢሜይል",
+      "passwordLabel": "የይለፍ ቃል",
+      "submit": "ግባ",
+      "submitting": "በመግባት ላይ…",
+      "noAccount": "ድርጅትዎን መመዝገብ ይፈልጋሉ?",
+      "registerLink": "የድርጅት መለያ ይፍጠሩ",
+      "errors": {
+        "invalid": "የተሳሳተ ኢሜይል ወይም የይለፍ ቃል ነው።",
+        "tooMany": "በጣም ብዙ የመግባት ሙከራዎች ተደርገዋል። እባክዎ ትንሽ ቆይተው ይሞክሩ።",
+        "network": "ሰርቨሩን ማግኘት አልተቻለም። እባክዎ እንደገና ይሞክሩ።"
+      }
+    },
+    "dashboard": {
+      "title": "የድርጅት ዳሽቦርድ",
+      "signOut": "ውጣ",
+      "loading": "የድርጅት ዳሽቦርድ በመጫን ላይ…",
+      "authRequiredTitle": "መግባት ያስፈልጋል",
+      "authRequiredBody": "ይህን ዳሽቦርድ ለመጠቀም በድርጅት መለያ መግባት አለብዎት።",
+      "statusBanners": {
+        "pending_verification": "ማመልከቻዎ የአስተዳዳሪ ማረጋገጫን በመጠባበቅ ላይ ነው። የተረጋገጡ ድርጅቶች ብቻ በህዝብ የድጋፍ ማውጫ ውስጥ ይታያሉ። መረጃዎን ማዘመን፣ ሰነዶችን መስቀል እና ረቂቅ አገልግሎቶችን ማዘጋጀት ይችላሉ።",
+        "verified": "ድርጅትዎ ተረጋግጧል እና በህዝብ የድጋፍ ማውጫ ውስጥ ይታያል። ከታች የድጋፍ አገልግሎቶችዎን እና የመገኛ መረጃዎን ማሳተምና ማስተዳደር ይችላሉ።",
+        "rejected": "የድርጅትዎ ማረጋገጫ ውድቅ ተደርጓል። ከታች ያሉትን የአስተዳዳሪ ማስታወሻዎች ይመልከቱ፣ አስፈላጊ ከሆነ መረጃዎን ወይም ሰነዶችዎን ያዘምኑ።"
+      },
+      "adminNotesLabel": "የአስተዳዳሪ ግምገማ ማስታወሻ",
+      "tabs": {
+        "profile": "መገለጫ እና መገኛ",
+        "services": "የድጋፍ አገልግሎቶች",
+        "documents": "የማረጋገጫ ሰነዶች"
+      },
+      "profileSave": "ለውጦችን አስቀምጥ",
+      "profileSaving": "በማስቀመጥ ላይ…",
+      "profileSaved": "የድርጅቱ መገለጫ ተዘምኗል።",
+      "servicesSectionTitle": "የድጋፍ አገልግሎቶችን ያስተዳድሩ",
+      "publishLockedNotice": "አገልግሎቶችን በህዝብ ማውጫ ላይ ማሳተም የሚቻለው ድርጅትዎ ከተረጋገጠ በኋላ ብቻ ነው። እስከዚያው ድረስ ረቂቅ አገልግሎቶችን ማስቀመጥ ይችላሉ።",
+      "addServiceTitle": "የድጋፍ አገልግሎት ያክሉ",
+      "serviceTitleLabel": "የአገልግሎቱ ርዕስ",
+      "serviceCategoryLabel": "ዘርፍ",
+      "serviceDescriptionLabel": "የአገልግሎቱ መግለጫ",
+      "serviceHoursLabel": "የስራ ሰዓት (አማራጭ)",
+      "servicePhoneLabel": "የአገልግሎቱ ስልክ (አማራጭ)",
+      "serviceEmailLabel": "የአገልግሎቱ ኢሜይል (አማራጭ)",
+      "servicePublishLabel": "ይህን አገልግሎት በህዝብ የድጋፍ ማውጫ ላይ አሳትም",
+      "addServiceSubmit": "አገልግሎት ጨምር",
+      "addingService": "በማስቀመጥ ላይ…",
+      "publishToggle": "አሳትም",
+      "unpublishToggle": "ከህዝብ አውርድ",
+      "publishedBadge": "የታተመ",
+      "draftBadge": "ረቂቅ",
+      "deleteService": "አስወግድ",
+      "noServices": "እስካሁን የተጨመረ የድጋፍ አገልግሎት የለም።",
+      "documentsSectionTitle": "የማረጋገጫ ሰነዶች",
+      "documentsProtectedNote": "የተሰቀሉ ሰነዶች በምስጢር ይቀመጣሉ እና ለእርስዎ መለያ እና ለተፈቀደላቸው አስተዳዳሪዎች ብቻ ይገኛሉ።",
+      "uploadDocButton": "ሰነድ ስቀል",
+      "uploadingDoc": "በመስቀል ላይ…",
+      "downloadDoc": "አውርድ",
+      "deleteDoc": "ሰርዝ",
+      "noDocuments": "እስካሁን የተሰቀለ ሰነድ የለም።"
     }
   }
 }
