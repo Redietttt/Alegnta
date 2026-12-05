@@ -336,6 +336,9 @@ export default function AdminConsole() {
                 Staff review
               </span>
               <span className="text-[11px] text-stone-500">signed in as {session.actor}</span>
+              <a href="/admin/charity" className="rounded-xl border border-stone-200 px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50">
+                Charity dashboard
+              </a>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">

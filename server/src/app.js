@@ -16,6 +16,8 @@ import moderationRouter from './routes/moderation.js';
 import organizationsRouter from './routes/organizations.js';
 import orgDashboardRouter from './routes/orgDashboard.js';
 import adminOrganizationsRouter from './routes/adminOrganizations.js';
+import donorsRouter from './routes/donors.js';
+import charityRouter from './routes/charity.js';
 
 export function createApp({ clientUrl, allowedOrigins = config.allowedOrigins } = {}) {
   const app = express();
@@ -83,6 +85,8 @@ export function createApp({ clientUrl, allowedOrigins = config.allowedOrigins } 
   app.use('/api/admin', adminRouter);
   app.use('/api/organizations', organizationsRouter);
   app.use('/api/org', orgDashboardRouter);
+  app.use('/api/donors', donorsRouter);
+  app.use('/api/charity', charityRouter);
   app.use('/api/safety/incidents', incidentSummaryRouter);
   app.use('/api/safety', intelligenceRouter);
   app.use('/api/support', supportRouter);

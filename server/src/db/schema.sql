@@ -313,3 +313,100 @@ create table if not exists organization_audit_log (
 
 create index if not exists organization_audit_log_org_idx
   on organization_audit_log (organization_id, created_at desc);
+
+-- Donor accounts use the same opaque, HttpOnly session pattern as organization
+-- accounts. Donations contain no payment credentials or beneficiary identities.
+create table if not exists donors (
+  id uuid primary key default gen_random_uuid(),
+  email text not null unique,
+  password_hash text not null,
+  display_name text not null,
+  donor_type text not null,
+  contact_phone text,
+  created_at timestamptz not null default now(),
+  constraint donors_type_check check (donor_type in ('individual', 'organization'))
+);
+
+create table if not exists donor_sessions (
+  id uuid primary key default gen_random_uuid(),
+  donor_id uuid not null references donors (id) on delete cascade,
+  token_hash text not null unique,
+  expires_at timestamptz not null,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists donor_sessions_donor_idx on donor_sessions (donor_id);
+create index if not exists donor_sessions_expires_idx on donor_sessions (expires_at);
+
+create table if not exists charity_campaigns (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references organizations (id) on delete cascade,
+  title text not null,
+  category text not null,
+  description text not null,
+  goal_amount integer not null,
+  status text not null default 'pending_review',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  reviewed_at timestamptz,
+  constraint charity_campaigns_category_check check (category in (
+    'emergency_assistance',
+    'temporary_accommodation',
+    'medical_support',
+    'education_scholarships',
+    'skills_employment',
+    'womens_empowerment'
+  )),
+  constraint charity_campaigns_goal_check check (goal_amount between 1 and 50000000),
+  constraint charity_campaigns_status_check check (status in (
+    'pending_review', 'approved', 'rejected', 'closed'
+  ))
+);
+
+create index if not exists charity_campaigns_public_idx
+  on charity_campaigns (status, created_at desc);
+create index if not exists charity_campaigns_org_idx
+  on charity_campaigns (organization_id, created_at desc);
+
+-- Demo donations are explicitly kept separate from provider-confirmed payments.
+-- There are intentionally no card, bank-account, or beneficiary identity fields.
+create table if not exists charity_donations (
+  id uuid primary key default gen_random_uuid(),
+  donor_id uuid not null references donors (id) on delete restrict,
+  campaign_id uuid not null references charity_campaigns (id) on delete restrict,
+  amount integer not null,
+  currency text not null default 'ETB',
+  status text not null default 'simulated',
+  payment_provider text,
+  provider_reference text,
+  idempotency_key uuid not null,
+  created_at timestamptz not null default now(),
+  completed_at timestamptz,
+  constraint charity_donations_amount_check check (amount between 1 and 50000000),
+  constraint charity_donations_status_check check (
+    status in ('simulated', 'pending', 'completed', 'failed')
+  ),
+  constraint charity_donations_donor_idempotency_unique unique (donor_id, idempotency_key)
+);
+
+alter table charity_donations drop constraint if exists charity_donations_provider_check;
+alter table charity_donations drop constraint if exists charity_donations_provider_reference_key;
+create unique index if not exists charity_donations_provider_reference_idx
+  on charity_donations (payment_provider, provider_reference);
+
+create index if not exists charity_donations_campaign_idx
+  on charity_donations (campaign_id, status, created_at desc);
+create index if not exists charity_donations_donor_idx
+  on charity_donations (donor_id, created_at desc);
+
+-- Provider callbacks are not enabled until a provider is verified/configured.
+-- Persist only event identifiers and verification timestamps, never raw payloads.
+create table if not exists charity_payment_events (
+  id uuid primary key default gen_random_uuid(),
+  payment_provider text not null,
+  provider_event_id text not null,
+  donation_id uuid not null references charity_donations (id) on delete restrict,
+  verified_at timestamptz not null,
+  processed_at timestamptz not null default now(),
+  constraint charity_payment_events_provider_event_unique unique (payment_provider, provider_event_id)
+);

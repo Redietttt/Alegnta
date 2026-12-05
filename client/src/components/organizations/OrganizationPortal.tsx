@@ -3,8 +3,9 @@ import { OrganizationDashboardView } from './OrganizationDashboardView';
 import { OrganizationLoginView } from './OrganizationLoginView';
 import { OrganizationRegisterView } from './OrganizationRegisterView';
 import { PublicDirectoryView } from './PublicDirectoryView';
+import { CampaignManager } from './CampaignManager';
 
-export type OrganizationPortalTab = 'directory' | 'register' | 'login' | 'dashboard';
+export type OrganizationPortalTab = 'directory' | 'register' | 'login' | 'dashboard' | 'campaigns';
 
 interface OrganizationPortalProps {
   language: Language;
@@ -15,7 +16,7 @@ interface OrganizationPortalProps {
   onBackToApp: () => void;
 }
 
-const TABS: OrganizationPortalTab[] = ['directory', 'register', 'login', 'dashboard'];
+const TABS: OrganizationPortalTab[] = ['directory', 'register', 'login', 'dashboard', 'campaigns'];
 
 export function OrganizationPortal({
   language,
@@ -100,7 +101,7 @@ export function OrganizationPortal({
                       : 'bg-stone-100 text-stone-700 hover:bg-teal-50 hover:text-teal-900'
                   }`}
                 >
-                  {copy.nav[tab]}
+                  {tab === 'campaigns' ? 'Campaigns' : copy.nav[tab]}
                 </button>
               );
             })}
@@ -131,6 +132,7 @@ export function OrganizationPortal({
             onSignedOut={() => onNavigateTab('login')}
           />
         )}
+        {activeTab === 'campaigns' && <CampaignManager />}
       </main>
     </div>
   );

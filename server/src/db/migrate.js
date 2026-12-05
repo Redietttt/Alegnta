@@ -18,7 +18,7 @@ try {
   const sql = await readFile(join(here, 'schema.sql'), 'utf8');
   await client.connect();
   await client.query(sql);
-  console.log('Schema applied: incident_reports is ready.');
+  console.log('Schema applied successfully.');
 } catch (error) {
   console.error('Migration failed:', error.code ?? error.name, '-', error.message);
   process.exitCode = 1;

@@ -13,6 +13,7 @@ Full-stack web application built with **React (TSX) + Vite + Tailwind CSS** in `
 - **Community Safety Intelligence**: Recurring concerns are aggregated from reports a moderator approved for aggregation, by approximate area, transport type, concern category and time period. Groups stay hidden until they reach the configurable `SAFETY_MIN_REPORTS` threshold, and the result appears both in the staff analytics dashboard (`/admin` → **Analytics**) and as **Recurring patterns** on the community safety map. Provenance is explicit: moderated anonymous reports, community-submitted concerns, and synthetic demonstration data are never merged into one number.
 - **First-Hours Support Guide**: A bilingual (English/Amharic) guide in the protected space that asks only **How long has it been?** and then explains urgent medical assessment, HIV PEP, emergency contraception, examination and evidence collection, psychological support, and legal/survivor support in general terms. It is readable without an account or a report, keeps the selected time in component memory, and marks every clinical section **Awaiting clinical review** until qualified Ethiopian clinicians and GBV specialists approve the wording. The verified support directory lists only organisations whose details were confirmed directly.
 - **Community Safety Map & Safe Stop Reporting (Feature 3)**: The protected **Community Map** view shows an interactive OpenStreetMap/Leaflet map of Addis Ababa with only moderated, aggregated concern areas. Filters narrow by concern category and transport type, and the Safe Stop form reports poorly lit waiting areas, isolated stops, harassment near transport terminals and unsafe walking routes — by approximate map pick or by choosing a broad neighbourhood, never an address.
+- **Donor Registration & Charity Support**: `/donors` offers donor registration/login, approved campaign browsing, clearly labeled simulated contributions, and a private donation history. Verified organizations manage campaigns under `/organizations/campaigns`; administrators review them under `/admin/charity`. Public impact separates provider-confirmed payments from demo activity and never exposes donor or beneficiary identities.
 - **Quick Exit**: Returns immediately to the ordinary period-tracker interface (`Escape` key or **Quick Exit / ፈጣን መውጫ** button), unmounts the protected views, and discards any in-memory drafts.
 - **Mobile & Slow-Connection Ready**: Lightweight bundle, system-first Ethiopic Unicode font fallback (`Noto Sans Ethiopic`, `Nyala`, `Ebrima`, `Abyssinica SIL`, `Kefa`), and `44px+` touch targets for ordinary Android screens.
 
@@ -40,8 +41,18 @@ Full-stack web application built with **React (TSX) + Vite + Tailwind CSS** in `
   - `GET /api/admin/analytics` — Staff-only aggregation with withheld groups flagged; requires `X-Moderator-Token`
   - `GET /api/support/first-hours` — Public First-Hours Support Guide plus the verified directory; accepts no reader data
   - `GET /api/support/directory` — Public verified support listings only
+  - `POST /api/donors/register`, `POST /api/donors/login`, `POST /api/donors/logout`, `GET /api/donors/me` — Donor accounts and donation history; authenticated with an HttpOnly session cookie
+  - `GET /api/charity/campaigns`, `POST /api/charity/donations` — Approved campaigns and authenticated donor contributions
+  - `GET /api/charity/campaigns/mine`, `POST /api/charity/campaigns`, `PATCH /api/charity/campaigns/:id` — Verified-organization campaign management; submissions and edits require moderator approval
+  - `GET /api/charity/admin/overview`, `PATCH /api/charity/admin/campaigns/:id` — Moderator-token-only campaign review and aggregate donation monitoring
 - **Protected Frontend Slots**:
   - `ProtectedSpace` in `client/src/components/protected/ProtectedSpace.tsx` accepts optional `renderReport`, `renderSafety`, and `renderMap` render props (`ProtectedSectionRenderProps`) so feature modules can plug in without modifying navigation, language sync, or Quick Exit behavior. When `renderReport` is not supplied, the built-in `IncidentReportView` submits to `/api/incidents`. `App.tsx` passes `SafetyMapView` into the `renderMap` slot.
+
+## Donor registration and charity support
+
+Apply the current PostgreSQL schema with `npm run db:migrate` before using the charity routes. Donors register with a name, email, password and donor type; passwords are scrypt-hashed and sessions are opaque, HttpOnly cookies. Campaigns can only be created by an authenticated, already-verified organization and remain private until an administrator approves them.
+
+The hackathon contribution flow is intentionally simulation-only: it stores a `simulated` donation, displays that status in history and impact summaries, and never claims money was paid. No card numbers or banking passwords are accepted or stored. Only provider-confirmed `completed` records count as real amounts raised. A payment-provider callback must not transition a donation to `completed` until a locally supported provider is selected and its server-side signature/transaction verification and idempotency requirements are implemented.
 
 ## Anonymous incident reporting API
 

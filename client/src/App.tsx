@@ -8,6 +8,8 @@ import { MenstrualCalendar } from './components/MenstrualCalendar';
 import { ProtectedSpace } from './components/protected/ProtectedSpace';
 import SafetyMapView from './components/SafetyMapView';
 import AdminConsole from './components/admin/AdminConsole';
+import { DonorPortal } from './components/DonorPortal';
+import CharityAdmin from './components/admin/CharityAdmin';
 import {
   OrganizationPortal,
   type OrganizationPortalTab,
@@ -270,11 +272,20 @@ export default function App() {
     return <AdminConsole />;
   }
 
-  if (/^\/organizations(\/(directory|register|login|dashboard))?\/?$/.test(pathname)) {
+  if (/^\/admin\/charity\/?$/.test(pathname)) {
+    return <CharityAdmin />;
+  }
+
+  if (/^\/donors?\/?$/.test(pathname)) {
+    return <DonorPortal />;
+  }
+
+  if (/^\/organizations(\/(directory|register|login|dashboard|campaigns))?\/?$/.test(pathname)) {
     let activeTab: OrganizationPortalTab = 'directory';
     if (pathname.startsWith('/organizations/register')) activeTab = 'register';
     else if (pathname.startsWith('/organizations/login')) activeTab = 'login';
     else if (pathname.startsWith('/organizations/dashboard')) activeTab = 'dashboard';
+    else if (pathname.startsWith('/organizations/campaigns')) activeTab = 'campaigns';
 
     return (
       <OrganizationPortal
@@ -397,6 +408,11 @@ export default function App() {
         <div className="mx-auto max-w-5xl space-y-2 px-4 py-5 text-xs leading-relaxed text-stone-500 sm:px-6">
           <p>{t.footer.privacyNote}</p>
           <p>{t.footer.disclaimer}</p>
+          <p>
+            <button type="button" onClick={() => navigateTo('/donors')} className="font-semibold underline hover:text-stone-800">
+              Browse charity campaigns and support women
+            </button>
+          </p>
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-stone-500">
             <span>{t.footer.orgPortalLabel}</span>
             <button
