@@ -1,0 +1,88 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import { rateLimit } from 'express-rate-limit';
+import { config } from './config.js';
+import healthRouter from './routes/health.js';
+import incidentsRouter from './routes/incidents.js';
+import preferencesRouter from './routes/preferences.js';
+
+export function createApp({ clientUrl, allowedOrigins = config.allowedOrigins } = {}) {
+  const app = express();
+  const origins = clientUrl ? [clientUrl] : allowedOrigins;
+
+  app.disable('x-powered-by');
+  app.set('etag', false);
+
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] },
+      },
+      crossOriginResourcePolicy: { policy: 'same-site' },
+      referrerPolicy: { policy: 'no-referrer' },
+    }),
+  );
+
+  app.use(
+    cors({
+      origin: origins,
+      methods: ['GET', 'POST', 'PUT', 'OPTIONS'],
+      allowedHeaders: ['Content-Type'],
+      credentials: true,
+      maxAge: 600,
+    }),
+  );
+
+  app.use(express.json({ limit: config.jsonBodyLimit, type: 'application/json' }));
+
+  // Reports and preferences are not public content: keep replies out of shared caches.
+  app.use((_req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    res.set('Pragma', 'no-cache');
+    next();
+  });
+
+  // Request logging intentionally omits bodies, query strings and client addresses.
+  app.use((req, res, next) => {
+    const startedAt = process.hrtime.bigint();
+    res.on('finish', () => {
+      const ms = Number(process.hrtime.bigint() - startedAt) / 1e6;
+      console.log(`${req.method} ${req.path} ${res.statusCode} ${ms.toFixed(1)}ms`);
+    });
+    next();
+  });
+
+  const apiLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 120,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    handler: (_req, res) => {
+      res.status(429).json({ error: 'rate_limited' });
+    },
+  });
+
+  app.use('/api', apiLimiter);
+  app.use('/api/health', healthRouter);
+  app.use('/api/preferences', preferencesRouter);
+  app.use('/api/incidents', incidentsRouter);
+
+  app.use((_req, res) => {
+    res.status(404).json({ error: 'not_found' });
+  });
+
+  app.use((error, _req, res, _next) => {
+    // Log the error class and status only: never the request body.
+    if (error?.type === 'entity.too.large') {
+      return res.status(413).json({ error: 'report_too_large' });
+    }
+    if (error?.type === 'entity.parse.failed') {
+      return res.status(400).json({ error: 'invalid_json' });
+    }
+    console.error('[error]', error?.name ?? 'Error', error?.status ?? 500);
+    return res.status(500).json({ error: 'internal_error' });
+  });
+
+  return app;
+}

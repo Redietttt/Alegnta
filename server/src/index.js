@@ -1,28 +1,26 @@
 import 'dotenv/config';
-import express from 'express';
-import cors from 'cors';
-import healthRouter from './routes/health.js';
-import itemsRouter from './routes/items.js';
+import { createApp } from './app.js';
+import { config } from './config.js';
+import { pool } from './db/pool.js';
 
-const app = express();
-const port = Number(process.env.PORT) || 5000;
-const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+// Fail fast if reports could not be encrypted at rest.
+try {
+  void config.encryptionKey;
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}
 
-app.use(cors({ origin: clientUrl }));
-app.use(express.json());
+const app = createApp();
 
-app.use('/api/health', healthRouter);
-app.use('/api/items', itemsRouter);
-
-app.use((_req, res) => {
-  res.status(404).json({ error: 'Route not found' });
+const server = app.listen(config.port, () => {
+  console.log(`Alegnta API listening on http://localhost:${config.port}`);
 });
 
-app.use((err, _req, res, _next) => {
-  console.error(err);
-  res.status(500).json({ error: 'Internal server error' });
-});
-
-app.listen(port, () => {
-  console.log(`Express server running at http://localhost:${port}`);
-});
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  process.on(signal, () => {
+    server.close(() => {
+      pool.end().finally(() => process.exit(0));
+    });
+  });
+}
