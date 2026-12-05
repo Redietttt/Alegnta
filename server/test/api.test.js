@@ -64,6 +64,37 @@ describe('Express API contracts', () => {
     assert.equal(getBody.language, 'en');
   });
 
+  it('rejects a journey fingerprint without a transport mode', async () => {
+    const res = await fetch(`${baseUrl}/api/incidents`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        category: 'transit_harassment',
+        journeyFingerprint: { routeOrDestination: 'Meskel Square to Bole' },
+      }),
+    });
+
+    assert.equal(res.status, 400);
+    const body = await res.json();
+    assert.equal(body.error, 'invalid_report');
+    assert.ok(body.fields.some((field) => field.path === 'journeyFingerprint.transportMode'));
+  });
+
+  it('rejects a journey fingerprint that tries to attach an identifier', async () => {
+    const res = await fetch(`${baseUrl}/api/incidents`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        category: 'other',
+        journeyFingerprint: { transportMode: 'minibus', driverName: 'Someone' },
+      }),
+    });
+
+    assert.equal(res.status, 400);
+    const body = await res.json();
+    assert.equal(body.error, 'invalid_report');
+  });
+
   it('rejects unsupported languages on PUT /api/preferences', async () => {
     const res = await fetch(`${baseUrl}/api/preferences`, {
       method: 'PUT',

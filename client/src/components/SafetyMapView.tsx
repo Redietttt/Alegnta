@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import FilterBar from './FilterBar';
 import ReportForm from './ReportForm';
 import SafetyMap from './SafetyMap';
-import { fetchSafetyMap } from '../lib/api';
+import { fetchIncidentSummary, fetchSafetyMap } from '../lib/api';
 import { categoryColor, categoryLabel, formatRelativeDate, transportLabel } from '../lib/safety';
-import type { LocationPoint, SafetyMapResponse } from '../types/safety';
+import type { IncidentSummaryResponse, LocationPoint, SafetyMapResponse } from '../types/safety';
 
 /**
  * Feature 3 — Community Safety Map.
@@ -15,6 +15,7 @@ import type { LocationPoint, SafetyMapResponse } from '../types/safety';
  */
 export default function SafetyMapView() {
   const [dataset, setDataset] = useState<SafetyMapResponse | null>(null);
+  const [incidentSummary, setIncidentSummary] = useState<IncidentSummaryResponse | null>(null);
   const [category, setCategory] = useState('');
   const [transport, setTransport] = useState('');
   const [loading, setLoading] = useState(true);
@@ -54,6 +55,14 @@ export default function SafetyMapView() {
 
     return () => controller.abort();
   }, [category, transport, retryCount]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchIncidentSummary(controller.signal)
+      .then(setIncidentSummary)
+      .catch(() => setIncidentSummary(null));
+    return () => controller.abort();
+  }, []);
 
   const categories = dataset?.categories ?? [];
   const transportTypes = dataset?.transportTypes ?? [];
@@ -241,6 +250,49 @@ export default function SafetyMapView() {
           />
         </div>
       </div>
+
+      <section
+        aria-labelledby="approved-incidents-heading"
+        className="rounded-2xl border border-teal-100 bg-white p-4 shadow-xs sm:p-5"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h3 id="approved-incidents-heading" className="text-base font-bold text-stone-900">
+              Approved anonymous reports
+            </h3>
+            <p className="mt-1 text-xs leading-relaxed text-stone-600">
+              Incident reports a moderator reviewed and approved for aggregation, counted by concern
+              and transport. Only counts are shown — never a report, route or vehicle.
+            </p>
+          </div>
+          <span className="rounded-full border border-stone-200 bg-stone-50 px-2.5 py-1 text-[11px] font-medium text-stone-600">
+            {(incidentSummary?.groups.length ?? 0)}{' '}
+            {(incidentSummary?.groups.length ?? 0) === 1 ? 'group' : 'groups'}
+          </span>
+        </div>
+
+        {(incidentSummary?.groups.length ?? 0) > 0 ? (
+          <ul className="mt-3 space-y-2 text-sm">
+            {incidentSummary?.groups.map((group) => (
+              <li
+                key={`${group.category}:${group.transportType ?? 'unspecified'}`}
+                className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1"
+              >
+                <span className="text-stone-800">
+                  {group.categoryLabel}
+                  <span className="text-stone-500"> · {group.transportLabel}</span>
+                </span>
+                <span className="text-xs text-stone-500">{group.reportCount} approved reports</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-3 rounded-xl border border-stone-200 bg-white/70 px-3.5 py-3 text-sm leading-relaxed text-stone-600">
+            No approved group has reached {incidentSummary?.threshold ?? 3} reports yet. Pending,
+            reviewed and rejected reports never appear here.
+          </p>
+        )}
+      </section>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl border border-teal-100 bg-white p-4 shadow-xs">

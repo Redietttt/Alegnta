@@ -4,6 +4,12 @@ import { rateLimit } from 'express-rate-limit';
 import { pool } from '../db/pool.js';
 import { encryptField } from '../lib/encryption.js';
 import { incidentReportSchema } from '../lib/validation.js';
+import { requestFingerprint } from '../lib/rateLimit.js';
+import {
+  findRecentDuplicate,
+  rememberSubmission,
+  submissionKey,
+} from '../lib/submissionGuard.js';
 
 const router = Router();
 
@@ -14,7 +20,15 @@ const INSERT_REPORT = `
     id, reference_code, category, transport_type, time_of_day, occurred_on,
     approximate_location_ciphertext, description_ciphertext, precise_location_ciphertext,
     locale, status
-  ) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'received')
+  ) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'pending_review')
+`;
+
+const INSERT_JOURNEY = `
+  insert into journey_fingerprints (
+    incident_id, transport_mode, journey_minutes, vehicle_color,
+    route_ciphertext, boarding_ciphertext, drop_off_ciphertext,
+    vehicle_description_ciphertext, registration_ciphertext
+  ) values ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 `;
 
 function createReferenceCode() {
@@ -58,15 +72,37 @@ router.post('/', submitLimiter, requireJson, async (req, res) => {
   }
 
   const report = parsed.data;
+  const journey = report.journeyFingerprint;
+
+  // Basic duplicate protection: an identical submission from the same client within
+  // ten minutes returns the original receipt instead of storing a second report.
+  const duplicateKey = submissionKey(requestFingerprint(req), report);
+  const duplicate = findRecentDuplicate(duplicateKey);
+  if (duplicate) {
+    return res.status(200).json({ ...duplicate, duplicate: true });
+  }
   const id = randomUUID();
   const referenceCode = createReferenceCode();
   const aad = (field) => `incident:${id}:${field}`;
+  const journeyAad = (field) => `journey:${id}:${field}`;
   const preciseLocation = report.preciseLocation
     ? `${report.preciseLocation.latitude.toFixed(5)},${report.preciseLocation.longitude.toFixed(5)}`
     : undefined;
 
+  const client = await pool.connect().catch((error) => {
+    console.error('[incidents] connection failed:', error.code ?? error.name);
+    return null;
+  });
+  if (!client) {
+    return res.status(503).json({ error: 'report_not_stored' });
+  }
+
   try {
-    await pool.query(INSERT_REPORT, [
+    // One transaction: a journey fingerprint is only meaningful together with the
+    // incident report it describes, so neither row is stored without the other.
+    await client.query('begin');
+
+    await client.query(INSERT_REPORT, [
       id,
       referenceCode,
       report.category,
@@ -78,18 +114,40 @@ router.post('/', submitLimiter, requireJson, async (req, res) => {
       encryptField(preciseLocation, aad('precise_location')),
       report.locale ?? 'en',
     ]);
+
+    if (journey) {
+      await client.query(INSERT_JOURNEY, [
+        id,
+        journey.transportMode,
+        journey.journeyMinutes ?? null,
+        journey.vehicleColor ?? null,
+        encryptField(journey.routeOrDestination, journeyAad('route')),
+        encryptField(journey.boardingLocation, journeyAad('boarding')),
+        encryptField(journey.dropOffLocation, journeyAad('drop_off')),
+        encryptField(journey.vehicleDescription, journeyAad('vehicle_description')),
+        encryptField(journey.registrationNumber, journeyAad('registration')),
+      ]);
+    }
+
+    await client.query('commit');
   } catch (error) {
+    await client.query('rollback').catch(() => {});
     // Codes only: constraint messages can embed the submitted values.
     console.error('[incidents] insert failed:', error.code ?? error.name);
     return res.status(503).json({ error: 'report_not_stored' });
+  } finally {
+    client.release();
   }
 
-  // Only the receipt leaves the server. No report content is returned to an
-  // anonymous caller, at write time or afterwards.
-  return res.status(201).json({
+  // Only the receipt leaves the server. No report content or vehicle details are
+  // returned to an anonymous caller, at write time or afterwards.
+  const receipt = {
     referenceCode,
     receivedAt: new Date().toISOString(),
-  });
+  };
+  rememberSubmission(duplicateKey, receipt);
+
+  return res.status(201).json(receipt);
 });
 
 export default router;

@@ -10,6 +10,23 @@ export interface TransportType {
   label: string;
 }
 
+/** One public aggregate of incident reports a moderator approved for aggregation. */
+export interface IncidentSummaryGroup {
+  category: string;
+  categoryLabel: string;
+  transportType: string | null;
+  transportLabel: string;
+  reportCount: number;
+  lastApprovedAt: string;
+}
+
+export interface IncidentSummaryResponse {
+  generatedAt: string;
+  windowDays: number;
+  threshold: number;
+  groups: IncidentSummaryGroup[];
+}
+
 /** One aggregated, moderated group of reports in an approximate map area. */
 export interface SafetyArea {
   id: string;

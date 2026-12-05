@@ -1,4 +1,9 @@
-import type { NewReportPayload, ReportReceipt, SafetyMapResponse } from '../types/safety';
+import type {
+  IncidentSummaryResponse,
+  NewReportPayload,
+  ReportReceipt,
+  SafetyMapResponse,
+} from '../types/safety';
 
 interface MapFilters {
   category?: string;
@@ -30,6 +35,19 @@ export async function fetchSafetyMap(filters: MapFilters, signal?: AbortSignal) 
   }
 
   return (await response.json()) as SafetyMapResponse;
+}
+
+export async function fetchIncidentSummary(signal?: AbortSignal) {
+  const response = await fetch('/api/safety/incidents/summary', {
+    signal,
+    headers: { Accept: 'application/json' },
+  });
+
+  if (!response.ok) {
+    throw new Error(await readError(response, 'Could not load approved report counts.'));
+  }
+
+  return (await response.json()) as IncidentSummaryResponse;
 }
 
 export async function submitSafetyReport(payload: NewReportPayload) {

@@ -10,6 +10,13 @@ import {
   type TimeOfDay,
   type TransportType,
 } from '../../types/incident';
+import {
+  JourneyFingerprintFields,
+  createEmptyJourney,
+  toJourneyPayload,
+  validateJourney,
+  type JourneyDraft,
+} from './JourneyFingerprintFields';
 
 const DESCRIPTION_MAX = 2000;
 const LOCATION_MAX = 160;
@@ -43,6 +50,8 @@ export function IncidentReportView({ language, t }: IncidentReportViewProps) {
   const [latitude, setLatitude] = useState('');
   const [longitude, setLongitude] = useState('');
   const [consent, setConsent] = useState(false);
+  const [showJourney, setShowJourney] = useState(false);
+  const [journey, setJourney] = useState<JourneyDraft>(createEmptyJourney());
 
   const [error, setError] = useState<ReportErrorKey | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -59,6 +68,8 @@ export function IncidentReportView({ language, t }: IncidentReportViewProps) {
     setLatitude('');
     setLongitude('');
     setConsent(false);
+    setShowJourney(false);
+    setJourney(createEmptyJourney());
     setError(null);
   }
 
@@ -73,6 +84,14 @@ export function IncidentReportView({ language, t }: IncidentReportViewProps) {
     if (!consent) {
       setError('consentRequired');
       return;
+    }
+
+    if (showJourney) {
+      const journeyError = validateJourney(journey);
+      if (journeyError) {
+        setError(journeyError);
+        return;
+      }
     }
 
     let preciseLocation: IncidentReportInput['preciseLocation'];
@@ -103,6 +122,10 @@ export function IncidentReportView({ language, t }: IncidentReportViewProps) {
     const trimmedArea = area.trim();
     if (trimmedArea) payload.approximateLocation = trimmedArea;
     if (preciseLocation) payload.preciseLocation = preciseLocation;
+    if (showJourney) {
+      const journeyPayload = toJourneyPayload(journey);
+      if (journeyPayload) payload.journeyFingerprint = journeyPayload;
+    }
 
     setError(null);
     setSubmitting(true);
@@ -123,7 +146,19 @@ export function IncidentReportView({ language, t }: IncidentReportViewProps) {
 
       if (response.status === 429) setError('rateLimited');
       else if (response.status === 413) setError('tooLarge');
-      else if (response.status === 400 || response.status === 415) setError('invalid');
+      else if (response.status === 400 || response.status === 415) {
+        const body = (await response.json().catch(() => null)) as {
+          fields?: { path?: string }[];
+        } | null;
+        const paths = Array.isArray(body?.fields)
+          ? body.fields.map((field) => String(field?.path ?? ''))
+          : [];
+        if (paths.includes('journeyFingerprint.transportMode')) setError('journeyModeRequired');
+        else if (paths.includes('journeyFingerprint.journeyMinutes')) setError('journeyMinutesInvalid');
+        else if (paths.includes('journeyFingerprint.registrationNumber')) {
+          setError('journeyRegistrationInvalid');
+        } else setError('invalid');
+      }
       else setError('generic');
     } catch {
       setError('network');
@@ -316,6 +351,32 @@ export function IncidentReportView({ language, t }: IncidentReportViewProps) {
         <p id="incident-area-help" className="-mt-2 text-[11px] leading-relaxed text-stone-500">
           {rv.areaHelp}
         </p>
+
+        <div className="rounded-xl border border-teal-100 bg-teal-50/40 px-4 py-3.5">
+          <label className="flex items-start gap-3 text-xs text-stone-700 sm:text-sm">
+            <input
+              type="checkbox"
+              aria-label={rv.journey.toggle}
+              checked={showJourney}
+              onChange={(event) => {
+                setError(null);
+                setShowJourney(event.target.checked);
+                if (!event.target.checked) setJourney(createEmptyJourney());
+              }}
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-stone-300 accent-teal-700"
+            />
+            <span>
+              <span className="font-medium text-stone-800">{rv.journey.toggle}</span>
+              <span className="mt-1 block text-[11px] leading-relaxed text-stone-500">
+                {rv.journey.toggleHelp}
+              </span>
+            </span>
+          </label>
+        </div>
+
+        {showJourney && (
+          <JourneyFingerprintFields value={journey} onChange={setJourney} t={t} />
+        )}
 
         <div className="rounded-xl border border-stone-200 bg-stone-50/60 px-4 py-3.5">
           <label className="flex items-start gap-3 text-xs text-stone-700 sm:text-sm">

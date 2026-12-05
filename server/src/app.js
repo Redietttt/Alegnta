@@ -4,7 +4,10 @@ import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
 import { config } from './config.js';
 import healthRouter from './routes/health.js';
+import adminRouter from './routes/admin.js';
+import incidentSummaryRouter from './routes/incidentSummary.js';
 import incidentsRouter from './routes/incidents.js';
+import journeyReviewRouter from './routes/journeyReview.js';
 import preferencesRouter from './routes/preferences.js';
 import safetyRouter from './routes/safety.js';
 import moderationRouter from './routes/moderation.js';
@@ -29,7 +32,7 @@ export function createApp({ clientUrl, allowedOrigins = config.allowedOrigins } 
   app.use(
     cors({
       origin: origins,
-      // PATCH is used by the moderator endpoints; the token travels in a header.
+      // PATCH is used by the moderator endpoints; tokens travel in a header.
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'X-Moderator-Token'],
       credentials: true,
@@ -70,6 +73,9 @@ export function createApp({ clientUrl, allowedOrigins = config.allowedOrigins } 
   app.use('/api/health', healthRouter);
   app.use('/api/preferences', preferencesRouter);
   app.use('/api/incidents', incidentsRouter);
+  app.use('/api/admin', adminRouter);
+  app.use('/api/safety/incidents', incidentSummaryRouter);
+  app.use('/api/moderation/journey-fingerprints', journeyReviewRouter);
   app.use('/api/safety/moderation', moderationRouter);
   app.use('/api/safety', safetyRouter);
 

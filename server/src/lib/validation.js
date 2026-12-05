@@ -19,6 +19,15 @@ export const TRANSPORT_TYPES = Object.freeze([
   'other',
 ]);
 
+// Moderation lifecycle for a report. Only 'approved_for_aggregation' may
+// contribute to public statistics.
+export const INCIDENT_STATUSES = Object.freeze([
+  'pending_review',
+  'reviewed',
+  'approved_for_aggregation',
+  'rejected',
+]);
+
 export const TIME_OF_DAY = Object.freeze([
   'early_morning',
   'morning',
@@ -56,6 +65,58 @@ const optionalPastDate = z.preprocess(
  * Strict schema: unknown keys are rejected, so a client cannot smuggle a name,
  * phone number or any other identifier into a report.
  */
+export const JOURNEY_TRANSPORT_MODES = Object.freeze(['minibus', 'city_bus', 'light_rail']);
+
+// A short, fixed palette. Colour is stored in clear so reviewers can aggregate
+// vehicle descriptions without decrypting every row.
+export const VEHICLE_COLORS = Object.freeze([
+  'white',
+  'silver',
+  'grey',
+  'black',
+  'blue',
+  'red',
+  'green',
+  'yellow',
+  'other',
+]);
+
+const JOURNEY_TEXT_MAX = 160;
+const VEHICLE_DESCRIPTION_MAX = 300;
+const REGISTRATION_MAX = 20;
+const PLATE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 -]{1,19}$/;
+
+const optionalPlate = z.preprocess(
+  (value) => {
+    if (typeof value !== 'string') return undefined;
+    const trimmed = value.trim().toUpperCase();
+    return trimmed === '' ? undefined : trimmed;
+  },
+  z.string().regex(PLATE_PATTERN).optional(),
+);
+
+/**
+ * Optional journey fingerprint. Only the transport mode is required: the point of
+ * the fingerprint is to accept whatever a commuter remembers about the vehicle
+ * and route, even when that is almost nothing.
+ */
+export const journeyFingerprintSchema = z
+  .object({
+    transportMode: z.enum(JOURNEY_TRANSPORT_MODES),
+    routeOrDestination: optionalText(JOURNEY_TEXT_MAX),
+    boardingLocation: optionalText(JOURNEY_TEXT_MAX),
+    dropOffLocation: optionalText(JOURNEY_TEXT_MAX),
+    journeyMinutes: z.number().int().min(1).max(360).optional(),
+    vehicleColor: z.enum(VEHICLE_COLORS).optional(),
+    vehicleDescription: optionalText(VEHICLE_DESCRIPTION_MAX),
+    registrationNumber: optionalPlate,
+  })
+  .strict();
+
+/**
+ * Strict schema: unknown keys are rejected, so a client cannot smuggle a name,
+ * phone number or any other identifier into a report.
+ */
 export const incidentReportSchema = z
   .object({
     category: z.enum(CATEGORY_CODES),
@@ -71,8 +132,15 @@ export const incidentReportSchema = z
       })
       .strict()
       .optional(),
+    journeyFingerprint: journeyFingerprintSchema.optional(),
     locale: z.enum(['en', 'am']).optional(),
   })
   .strict();
 
-export const LIMITS = Object.freeze({ description: DESCRIPTION_MAX, location: LOCATION_MAX });
+export const LIMITS = Object.freeze({
+  description: DESCRIPTION_MAX,
+  location: LOCATION_MAX,
+  journeyText: JOURNEY_TEXT_MAX,
+  vehicleDescription: VEHICLE_DESCRIPTION_MAX,
+  registrationNumber: REGISTRATION_MAX,
+});

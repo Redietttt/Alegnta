@@ -1,8 +1,7 @@
 import { Router } from 'express';
-import { timingSafeEqual } from 'node:crypto';
 import { isCategoryId, isTransportId } from '../lib/catalog.js';
-import { moderatorToken } from '../lib/config.js';
 import { query } from '../db.js';
+import { requireModerator } from '../lib/moderatorAuth.js';
 
 // Moderator-only endpoints. The public site never calls these and never shows
 // individual reports. Access requires a long token configured on the server via
@@ -10,27 +9,7 @@ import { query } from '../db.js';
 
 const router = Router();
 
-function tokensMatch(provided, expected) {
-  const providedBuffer = Buffer.from(provided);
-  const expectedBuffer = Buffer.from(expected);
-  if (providedBuffer.length !== expectedBuffer.length) return false;
-  return timingSafeEqual(providedBuffer, expectedBuffer);
-}
-
-router.use((req, res, next) => {
-  const expected = moderatorToken();
-  if (!expected) {
-    return res.status(503).json({ error: 'Moderation is not configured on this server.' });
-  }
-
-  const provided = req.get('x-moderator-token') ?? '';
-  if (!tokensMatch(provided, expected)) {
-    return res.status(401).json({ error: 'A valid moderator token is required.' });
-  }
-
-  res.set('Cache-Control', 'no-store');
-  return next();
-});
+router.use(requireModerator);
 
 router.get('/queue', async (req, res, next) => {
   const requestedStatus = typeof req.query.status === 'string' ? req.query.status : 'pending';

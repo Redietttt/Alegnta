@@ -163,6 +163,55 @@ describe('Alegnta full user journey, i18n, and privacy', () => {
     expect(screen.getByText('Menstrual Calendar')).toBeInTheDocument();
   });
 
+  it('attaches optional journey fingerprint details to the anonymous report', async () => {
+    mockPreferencesApi('en');
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Alegnta' })).toBeInTheDocument();
+    });
+    triggerDiscreetAccess('Alegnta');
+    fireEvent.click(screen.getByRole('button', { name: 'Open Reporting' }));
+    fireEvent.click(screen.getByText('Sexual harassment'));
+
+    fireEvent.click(screen.getByLabelText('Add journey details'));
+    fireEvent.click(screen.getByRole('radio', { name: 'Minibus' }));
+    fireEvent.change(screen.getByLabelText('Route or destination (optional)'), {
+      target: { value: 'Meskel Square to Bole' },
+    });
+    fireEvent.change(screen.getByLabelText('Boarding point (optional)'), {
+      target: { value: 'Meskel Square' },
+    });
+    fireEvent.change(screen.getByLabelText('Journey time in minutes (optional)'), {
+      target: { value: '25' },
+    });
+    fireEvent.change(screen.getByLabelText('Vehicle colour (optional)'), {
+      target: { value: 'blue' },
+    });
+    fireEvent.change(screen.getByLabelText('Registration number (optional)'), {
+      target: { value: 'aa-3-12345' },
+    });
+
+    fireEvent.click(screen.getByLabelText('I understand what is collected and how it is used.'));
+    fireEvent.click(screen.getByRole('button', { name: 'Submit anonymously' }));
+
+    await waitFor(() => {
+      expect(lastIncidentBody).not.toBeNull();
+    });
+    expect(lastIncidentBody).toEqual({
+      category: 'sexual_harassment',
+      locale: 'en',
+      journeyFingerprint: {
+        transportMode: 'minibus',
+        routeOrDestination: 'Meskel Square to Bole',
+        boardingLocation: 'Meskel Square',
+        journeyMinutes: 25,
+        vehicleColor: 'blue',
+        registrationNumber: 'aa-3-12345',
+      },
+    });
+  });
+
   it('supports external feature integration slots on ProtectedSpace', () => {
     const t = getTranslations('en');
     const onQuickExit = vi.fn();

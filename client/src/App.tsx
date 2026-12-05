@@ -7,6 +7,7 @@ import { Header } from './components/Header';
 import { MenstrualCalendar } from './components/MenstrualCalendar';
 import { ProtectedSpace } from './components/protected/ProtectedSpace';
 import SafetyMapView from './components/SafetyMapView';
+import AdminConsole from './components/admin/AdminConsole';
 import { getTranslations, type Language } from './i18n';
 import type { CycleState, DayEntry, FlowLevel, SymptomKey } from './types/cycle';
 import {
@@ -242,6 +243,12 @@ export default function App() {
     Object.keys(cycleState.entries).length > 0 ||
     cycleState.cycleLength !== DEFAULT_CYCLE_LENGTH ||
     cycleState.periodLength !== DEFAULT_PERIOD_LENGTH;
+
+  // Staff console: a separate surface with its own token gate. It shares the API
+  // base but none of the survivor-side state.
+  if (/^\/admin\/?$/.test(window.location.pathname)) {
+    return <AdminConsole />;
+  }
 
   if (isProtectedOpen) {
     return (
