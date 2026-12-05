@@ -1,0 +1,167 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import App from '../src/App';
+import { ProtectedSpace } from '../src/components/protected';
+import { getTranslations } from '../src/i18n';
+
+function mockPreferencesApi(initialLanguage: 'am' | 'en' = 'am') {
+  let currentLanguage = initialLanguage;
+  return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+    const url = typeof input === 'string' ? input : input.toString();
+    if (url.endsWith('/api/preferences')) {
+      if (init?.method === 'PUT' && typeof init.body === 'string') {
+        const parsed = JSON.parse(init.body) as { language: 'am' | 'en' };
+        currentLanguage = parsed.language;
+      }
+      return new Response(
+        JSON.stringify({
+          language: currentLanguage,
+          defaultLanguage: 'am',
+          supportedLanguages: ['am', 'en'],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+    return new Response(JSON.stringify({ error: 'Not found' }), { status: 404 });
+  });
+}
+
+function triggerDiscreetAccess(brandLabel: string) {
+  const brandButton = screen.getByRole('button', { name: brandLabel });
+  for (let i = 0; i < 5; i++) {
+    fireEvent.click(brandButton);
+  }
+}
+
+describe('Alegnta full user journey, i18n, and privacy', () => {
+  beforeEach(() => {
+    window.sessionStorage.clear();
+    window.localStorage.clear();
+    window.history.replaceState({}, '', '/');
+    vi.restoreAllMocks();
+  });
+
+  it('defaults to Amharic and supports switching to English', async () => {
+    mockPreferencesApi('am');
+    render(<App />);
+
+    expect(document.documentElement.lang).toBe('am');
+    expect(screen.getByText('የወር አበባ ቀን መቁጠሪያ')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'ወደ እንግሊዝኛ ቀይር' }));
+
+    await waitFor(() => {
+      expect(document.documentElement.lang).toBe('en');
+    });
+    expect(screen.getByText('Menstrual Calendar')).toBeInTheDocument();
+  });
+
+  it('stores cycle data in sessionStorage only and clears it cleanly', () => {
+    mockPreferencesApi('am');
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'ዛሬ እንደጀመረ መዝግብ' }));
+    expect(window.sessionStorage.getItem('alegnta_cycle_session_v1')).not.toBeNull();
+    expect(window.localStorage.length).toBe(0);
+
+    fireEvent.click(screen.getByRole('button', { name: 'ውሂብ አጽዳ' }));
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'በዚህ ክፍለ-ጊዜ የተመዘገቡ የዑደት መረጃዎችን በሙሉ ማጽዳት ይፈልጋሉ?',
+      })
+    );
+
+    expect(window.sessionStorage.getItem('alegnta_cycle_session_v1')).not.toContain('"202');
+    expect(screen.getByText('ሁሉም የዑደት መረጃዎች ከዚህ ክፍለ-ጊዜ ተሰርዘዋል።')).toBeInTheDocument();
+  });
+
+  it('completes discreet access, protected navigation, language preservation, privacy checks, and quick exit', async () => {
+    mockPreferencesApi('am');
+    render(<App />);
+
+    // 1. Discreet 5-tap entry into Alegnta in Amharic
+    triggerDiscreetAccess('አለኝታ');
+    expect(screen.getByText('ወደ አለኝታ እንኳን በደህና መጡ')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/');
+    expect(window.location.search).toBe('');
+    expect(window.location.hash).toBe('');
+
+    // 2. Navigate to Incident Reporting and enter draft text
+    fireEvent.click(screen.getByRole('button', { name: 'ሪፖርት ክፈት' }));
+    const detailsField = screen.getByLabelText('የተፈጠረው ሁኔታ');
+    fireEvent.change(detailsField, {
+      target: { value: 'Private draft near Bole' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'በጊዜያዊ ማህደር ያዝ' }));
+    expect(
+      screen.getByText(
+        'በዚህ እይታ ጊዜያዊ ማህደረ ትውስታ ውስጥ ብቻ ተይዟል። ወደ ማከማቻ ወይም ሰርቨር አልተላከም።'
+      )
+    ).toBeInTheDocument();
+
+    // 3. Verify zero persistence in localStorage, sessionStorage, or URL
+    expect(window.localStorage.length).toBe(0);
+    expect(window.sessionStorage.getItem('alegnta_cycle_session_v1') ?? '').not.toContain(
+      'Private draft near Bole'
+    );
+    expect(window.location.href).not.toContain('Bole');
+    expect(window.location.href).not.toContain('report');
+
+    // 4. Switch language to English while staying inside Incident Reporting
+    fireEvent.click(screen.getByRole('button', { name: 'ወደ እንግሊዝኛ ቀይር' }));
+    await waitFor(() => {
+      expect(document.documentElement.lang).toBe('en');
+    });
+    expect(screen.getByRole('heading', { name: 'Incident Reporting' })).toBeInTheDocument();
+
+    // 5. Navigate to Safety Information (verify honest Quick Exit limitation notice) & Community Map
+    fireEvent.click(screen.getByRole('button', { name: 'Safety Information' }));
+    expect(
+      screen.getByText(
+        'Quick Exit does not erase your browser history, visited URLs, or mobile network/ISP traces.'
+      )
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Community Map' }));
+    expect(screen.getByText('Bole Primary Health & Care Clinic')).toBeInTheDocument();
+
+    // 6. Quick Exit returns to period tracker in English and clears in-memory draft
+    fireEvent.click(screen.getByRole('button', { name: 'Quick Exit' }));
+    expect(screen.getByText('Menstrual Calendar')).toBeInTheDocument();
+    expect(document.documentElement.lang).toBe('en');
+
+    // Re-enter to confirm previous draft was wiped from memory
+    triggerDiscreetAccess('Alegnta');
+    fireEvent.click(screen.getByRole('button', { name: 'Open Reporting' }));
+    expect(screen.getByLabelText('What happened')).toHaveValue('');
+
+    // 7. Escape key also triggers Quick Exit
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.getByText('Menstrual Calendar')).toBeInTheDocument();
+  });
+
+  it('supports external feature integration slots on ProtectedSpace', () => {
+    const t = getTranslations('en');
+    const onQuickExit = vi.fn();
+
+    render(
+      <ProtectedSpace
+        language="en"
+        t={t}
+        onChangeLanguage={vi.fn()}
+        onQuickExit={onQuickExit}
+        renderReport={() => <div>Custom Feature 2 Report Module</div>}
+        renderMap={() => <div>Custom Feature 3 Map Module</div>}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open Reporting' }));
+    expect(screen.getByText('Custom Feature 2 Report Module')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Community Map' }));
+    expect(screen.getByText('Custom Feature 3 Map Module')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Quick Exit' }));
+    expect(onQuickExit).toHaveBeenCalledTimes(1);
+  });
+});

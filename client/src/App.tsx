@@ -1,181 +1,355 @@
-import { FormEvent, useEffect, useState } from 'react';
-import type { HealthResponse, Item } from './types/item';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { CycleInfoSection } from './components/CycleInfoSection';
+import { CycleOverview } from './components/CycleOverview';
+import { CycleSettings } from './components/CycleSettings';
+import { DayLogPanel } from './components/DayLogPanel';
+import { Header } from './components/Header';
+import { MenstrualCalendar } from './components/MenstrualCalendar';
+import { ProtectedSpace } from './components/protected/ProtectedSpace';
+import { getTranslations, type Language } from './i18n';
+import type { CycleState, DayEntry, FlowLevel, SymptomKey } from './types/cycle';
+import {
+  clampNumber,
+  DEFAULT_CYCLE_LENGTH,
+  DEFAULT_PERIOD_LENGTH,
+  getCycleSummary,
+  toDateKey,
+} from './utils/cycle';
+import {
+  clearCycleSession,
+  loadCycleSession,
+  loadSessionLanguage,
+  saveCycleSession,
+  saveSessionLanguage,
+} from './utils/session';
+
+const EMPTY_DAY_ENTRY: DayEntry = {
+  isPeriod: false,
+  flow: 'medium',
+  symptoms: [],
+  note: '',
+};
 
 export default function App() {
-  const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [items, setItems] = useState<Item[]>([]);
-  const [newTitle, setNewTitle] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const today = useMemo(() => new Date(), []);
+  const todayKey = useMemo(() => toDateKey(today), [today]);
+
+  const [language, setLanguage] = useState<Language>(() => loadSessionLanguage());
+  const userChangedLanguageRef = useRef(false);
+  const [isProtectedOpen, setIsProtectedOpen] = useState(false);
+
+  const [cycleState, setCycleState] = useState<CycleState>(() => loadCycleSession());
+  const [selectedDateKey, setSelectedDateKey] = useState<string>(todayKey);
+  const [viewYear, setViewYear] = useState<number>(today.getFullYear());
+  const [viewMonth, setViewMonth] = useState<number>(today.getMonth());
+  const [clearedNoticeVisible, setClearedNoticeVisible] = useState(false);
+
+  const t = getTranslations(language);
 
   useEffect(() => {
-    async function loadInitialData() {
+    document.documentElement.lang = language;
+    document.title = t.meta.pageTitle;
+  }, [language, t.meta.pageTitle]);
+
+  useEffect(() => {
+    let active = true;
+
+    async function syncLanguagePreference() {
       try {
-        const [healthRes, itemsRes] = await Promise.all([
-          fetch('/api/health'),
-          fetch('/api/items'),
-        ]);
-
-        if (!healthRes.ok || !itemsRes.ok) {
-          throw new Error('Failed to reach Express backend');
+        const response = await fetch('/api/preferences', {
+          credentials: 'include',
+        });
+        if (!response.ok) return;
+        const data: { language?: string } = await response.json();
+        if (
+          active &&
+          !userChangedLanguageRef.current &&
+          (data.language === 'am' || data.language === 'en')
+        ) {
+          setLanguage(data.language);
+          saveSessionLanguage(data.language);
         }
-
-        const healthData: HealthResponse = await healthRes.json();
-        const itemsData: { items: Item[] } = await itemsRes.json();
-
-        setHealth(healthData);
-        setItems(itemsData.items);
-        setError(null);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Unable to connect to backend');
-      } finally {
-        setLoading(false);
+      } catch {
+        // Offline or slow connection: continue using local session default ('am')
       }
     }
 
-    void loadInitialData();
+    void syncLanguagePreference();
+    return () => {
+      active = false;
+    };
   }, []);
 
-  async function handleAddItem(event: FormEvent) {
-    event.preventDefault();
-    const title = newTitle.trim();
-    if (!title) return;
+  useEffect(() => {
+    saveCycleSession(cycleState);
+  }, [cycleState]);
+
+  async function handleChangeLanguage(nextLanguage: Language) {
+    userChangedLanguageRef.current = true;
+    setLanguage(nextLanguage);
+    saveSessionLanguage(nextLanguage);
 
     try {
-      const response = await fetch('/api/items', {
-        method: 'POST',
+      await fetch('/api/preferences', {
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title }),
+        credentials: 'include',
+        body: JSON.stringify({ language: nextLanguage }),
       });
-      if (!response.ok) {
-        throw new Error('Could not create item');
-      }
-      const data: { item: Item } = await response.json();
-      setItems((prev) => [...prev, data.item]);
-      setNewTitle('');
-      setError(null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Request failed');
+    } catch {
+      // Language switch remains active locally even if backend is unreachable
     }
   }
 
-  async function handleToggleItem(item: Item) {
-    try {
-      const response = await fetch(`/api/items/${item.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ completed: !item.completed }),
-      });
-      if (!response.ok) {
-        throw new Error('Could not update item');
-      }
-      const data: { item: Item } = await response.json();
-      setItems((prev) => prev.map((entry) => (entry.id === item.id ? data.item : entry)));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Update failed');
+  function handleLogToday() {
+    setClearedNoticeVisible(false);
+    setCycleState((prev) => {
+      const existing = prev.entries[todayKey] ?? EMPTY_DAY_ENTRY;
+      return {
+        ...prev,
+        lastPeriodStart: todayKey,
+        entries: {
+          ...prev.entries,
+          [todayKey]: {
+            ...existing,
+            isPeriod: true,
+            flow: existing.flow ?? 'medium',
+          },
+        },
+      };
+    });
+    setSelectedDateKey(todayKey);
+    setViewYear(today.getFullYear());
+    setViewMonth(today.getMonth());
+  }
+
+  function handlePrevMonth() {
+    if (viewMonth === 0) {
+      setViewYear((y) => y - 1);
+      setViewMonth(11);
+    } else {
+      setViewMonth((m) => m - 1);
     }
   }
 
-  async function handleDeleteItem(id: number) {
-    try {
-      const response = await fetch(`/api/items/${id}`, { method: 'DELETE' });
-      if (!response.ok) {
-        throw new Error('Could not delete item');
-      }
-      setItems((prev) => prev.filter((entry) => entry.id !== id));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Delete failed');
+  function handleNextMonth() {
+    if (viewMonth === 11) {
+      setViewYear((y) => y + 1);
+      setViewMonth(0);
+    } else {
+      setViewMonth((m) => m + 1);
     }
+  }
+
+  function handleGoToToday() {
+    setViewYear(today.getFullYear());
+    setViewMonth(today.getMonth());
+    setSelectedDateKey(todayKey);
+  }
+
+  function updateSelectedEntry(updater: (current: DayEntry) => DayEntry) {
+    setClearedNoticeVisible(false);
+    setCycleState((prev) => {
+      const current = prev.entries[selectedDateKey] ?? EMPTY_DAY_ENTRY;
+      const updated = updater(current);
+      const nextEntries = { ...prev.entries };
+
+      const isEmpty =
+        !updated.isPeriod &&
+        updated.symptoms.length === 0 &&
+        updated.note.trim().length === 0;
+
+      if (isEmpty) {
+        delete nextEntries[selectedDateKey];
+      } else {
+        nextEntries[selectedDateKey] = updated;
+      }
+
+      const nextLastPeriodStart =
+        updated.isPeriod && !prev.lastPeriodStart
+          ? selectedDateKey
+          : prev.lastPeriodStart;
+
+      return {
+        ...prev,
+        lastPeriodStart: nextLastPeriodStart,
+        entries: nextEntries,
+      };
+    });
+  }
+
+  function handleTogglePeriod() {
+    updateSelectedEntry((current) => ({
+      ...current,
+      isPeriod: !current.isPeriod,
+      flow: current.flow ?? 'medium',
+    }));
+  }
+
+  function handleChangeFlow(flow: FlowLevel) {
+    updateSelectedEntry((current) => ({
+      ...current,
+      isPeriod: true,
+      flow,
+    }));
+  }
+
+  function handleToggleSymptom(symptom: SymptomKey) {
+    updateSelectedEntry((current) => {
+      const exists = current.symptoms.includes(symptom);
+      return {
+        ...current,
+        symptoms: exists
+          ? current.symptoms.filter((item) => item !== symptom)
+          : [...current.symptoms, symptom],
+      };
+    });
+  }
+
+  function handleChangeNote(note: string) {
+    updateSelectedEntry((current) => ({
+      ...current,
+      note,
+    }));
+  }
+
+  function handleClearDay() {
+    setCycleState((prev) => {
+      const nextEntries = { ...prev.entries };
+      delete nextEntries[selectedDateKey];
+      return {
+        ...prev,
+        entries: nextEntries,
+      };
+    });
+  }
+
+  function handleClearSession() {
+    setCycleState(clearCycleSession());
+    setSelectedDateKey(todayKey);
+    setClearedNoticeVisible(true);
+  }
+
+  const selectedEntry = cycleState.entries[selectedDateKey] ?? EMPTY_DAY_ENTRY;
+  const summary = useMemo(
+    () => getCycleSummary(cycleState, todayKey),
+    [cycleState, todayKey]
+  );
+
+  const hasAnyData =
+    Boolean(cycleState.lastPeriodStart) ||
+    Object.keys(cycleState.entries).length > 0 ||
+    cycleState.cycleLength !== DEFAULT_CYCLE_LENGTH ||
+    cycleState.periodLength !== DEFAULT_PERIOD_LENGTH;
+
+  if (isProtectedOpen) {
+    return (
+      <ProtectedSpace
+        language={language}
+        t={t}
+        onChangeLanguage={(lang) => void handleChangeLanguage(lang)}
+        onQuickExit={() => setIsProtectedOpen(false)}
+      />
+    );
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col gap-6 px-6 py-12">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-6">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-white">Alegnta</h1>
-          <p className="mt-1 text-sm text-slate-400">
-            React (TSX) + Tailwind CSS + Express JS (ESM)
-          </p>
-        </div>
+    <div className="min-h-screen bg-[#fff8f7] text-stone-800">
+      <Header
+        language={language}
+        t={t}
+        hasAnyData={hasAnyData}
+        onChangeLanguage={(lang) => void handleChangeLanguage(lang)}
+        onClearSession={handleClearSession}
+        onEnterProtected={() => setIsProtectedOpen(true)}
+      />
 
-        <div className="rounded-full border border-slate-800 bg-slate-900 px-3.5 py-1.5 text-xs font-medium">
-          {health ? (
-            <span className="flex items-center gap-2 text-emerald-400">
-              <span className="h-2 w-2 rounded-full bg-emerald-400" />
-              API {health.status.toUpperCase()}
-            </span>
-          ) : (
-            <span className="flex items-center gap-2 text-amber-400">
-              <span className="h-2 w-2 rounded-full bg-amber-400" />
-              API Offline
-            </span>
-          )}
-        </div>
-      </header>
-
-      {error && (
-        <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
-          {error}
-        </div>
-      )}
-
-      <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 shadow-lg">
-        <h2 className="text-lg font-semibold text-white">Sample Express API Items</h2>
-        <p className="mt-1 text-sm text-slate-400">
-          Requests to <code className="text-sky-400">/api/*</code> proxy from Vite to Express.
-        </p>
-
-        <form onSubmit={handleAddItem} className="mt-4 flex gap-2">
-          <input
-            type="text"
-            value={newTitle}
-            onChange={(event) => setNewTitle(event.target.value)}
-            placeholder="Add a new item..."
-            className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
-          />
-          <button
-            type="submit"
-            className="rounded-lg bg-sky-500 px-4 py-2 text-sm font-medium text-slate-950 transition hover:bg-sky-400"
-          >
-            Add
-          </button>
-        </form>
-
-        {loading ? (
-          <p className="mt-6 text-sm text-slate-400">Loading items...</p>
-        ) : items.length === 0 ? (
-          <p className="mt-6 text-sm text-slate-500">No items yet. Add one above.</p>
-        ) : (
-          <ul className="mt-5 divide-y divide-slate-800">
-            {items.map((item) => (
-              <li key={item.id} className="flex items-center justify-between gap-3 py-3">
-                <label className="flex cursor-pointer items-center gap-3">
-                  <input
-                    type="checkbox"
-                    checked={item.completed}
-                    onChange={() => void handleToggleItem(item)}
-                    className="h-4 w-4 rounded border-slate-600 bg-slate-950 text-sky-500"
-                  />
-                  <span
-                    className={`text-sm ${
-                      item.completed ? 'text-slate-500 line-through' : 'text-slate-100'
-                    }`}
-                  >
-                    {item.title}
-                  </span>
-                </label>
-                <button
-                  type="button"
-                  onClick={() => void handleDeleteItem(item.id)}
-                  className="rounded px-2 py-1 text-xs text-slate-400 transition hover:bg-slate-800 hover:text-rose-400"
-                >
-                  Delete
-                </button>
-              </li>
-            ))}
-          </ul>
+      <main className="mx-auto max-w-5xl space-y-5 px-4 py-5 sm:space-y-6 sm:px-6 sm:py-8">
+        {clearedNoticeVisible && (
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-900 sm:text-sm">
+            <span>{t.header.clearedNotice}</span>
+            <button
+              type="button"
+              onClick={() => setClearedNoticeVisible(false)}
+              aria-label={t.header.dismiss}
+              className="rounded px-2 py-1 text-emerald-700 hover:bg-emerald-100"
+            >
+              ✕
+            </button>
+          </div>
         )}
-      </section>
-    </main>
+
+        <CycleOverview
+          t={t}
+          state={cycleState}
+          summary={summary}
+          onLogToday={handleLogToday}
+        />
+
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <MenstrualCalendar
+              t={t}
+              state={cycleState}
+              todayKey={todayKey}
+              selectedDateKey={selectedDateKey}
+              viewYear={viewYear}
+              viewMonth={viewMonth}
+              onSelectDate={setSelectedDateKey}
+              onPrevMonth={handlePrevMonth}
+              onNextMonth={handleNextMonth}
+              onGoToToday={handleGoToToday}
+            />
+          </div>
+
+          <div className="space-y-5 lg:col-span-5">
+            <DayLogPanel
+              t={t}
+              selectedDateKey={selectedDateKey}
+              entry={selectedEntry}
+              onTogglePeriod={handleTogglePeriod}
+              onChangeFlow={handleChangeFlow}
+              onToggleSymptom={handleToggleSymptom}
+              onChangeNote={handleChangeNote}
+              onClearDay={handleClearDay}
+            />
+
+            <CycleSettings
+              t={t}
+              state={cycleState}
+              maxDateKey={todayKey}
+              onChangeLastPeriodStart={(dateKey) => {
+                setClearedNoticeVisible(false);
+                setCycleState((prev) => ({
+                  ...prev,
+                  lastPeriodStart: dateKey,
+                }));
+              }}
+              onChangeCycleLength={(days) =>
+                setCycleState((prev) => ({
+                  ...prev,
+                  cycleLength: clampNumber(days, 21, 45),
+                }))
+              }
+              onChangePeriodLength={(days) =>
+                setCycleState((prev) => ({
+                  ...prev,
+                  periodLength: clampNumber(days, 2, 10),
+                }))
+              }
+            />
+          </div>
+        </div>
+
+        <CycleInfoSection t={t} />
+      </main>
+
+      <footer className="border-t border-rose-100 bg-white/70">
+        <div className="mx-auto max-w-5xl space-y-2 px-4 py-5 text-xs leading-relaxed text-stone-500 sm:px-6">
+          <p>{t.footer.privacyNote}</p>
+          <p>{t.footer.disclaimer}</p>
+        </div>
+      </footer>
+    </div>
   );
 }

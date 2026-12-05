@@ -1,0 +1,262 @@
+{
+  "meta": {
+    "pageTitle": "Alegnta — Period & Cycle Tracker",
+    "brandName": "Alegnta",
+    "brandTagline": "Menstrual Health & Cycle Calendar"
+  },
+  "language": {
+    "label": "Language",
+    "amharic": "አማርኛ",
+    "english": "English",
+    "switchToAm": "Switch to Amharic",
+    "switchToEn": "Switch to English"
+  },
+  "header": {
+    "sessionBadge": "Local Session Only",
+    "clearSession": "Clear Data",
+    "clearConfirm": "Clear all cycle entries and settings from this session?",
+    "clearedNotice": "All cycle data has been cleared from this session.",
+    "cancel": "Cancel",
+    "dismiss": "Dismiss"
+  },
+  "overview": {
+    "title": "Cycle Overview",
+    "noDataTitle": "Start tracking your cycle",
+    "noDataDescription": "Select your last period start date below or tap any day on the calendar to record period days and view cycle estimates.",
+    "logToday": "Mark Today as Period Start",
+    "cycleDayLabel": "Current Cycle Day",
+    "cycleDayValue": "Day {day}",
+    "nextPeriodLabel": "Next Expected Period",
+    "daysRemaining": "In {days} days",
+    "dueToday": "Expected today",
+    "daysLate": "{days} days past estimate",
+    "currentPhaseLabel": "Current Phase",
+    "fertileWindowLabel": "Estimated Fertile Window",
+    "periodLengthLabel": "Typical Period",
+    "cycleLengthLabel": "Cycle Length",
+    "daysUnit": "{count} days"
+  },
+  "phases": {
+    "menstrual": {
+      "name": "Menstrual Phase",
+      "range": "Days 1–{end}",
+      "description": "Shedding of the uterine lining. Rest, warm hydration, and iron-rich meals can help ease cramps and fatigue."
+    },
+    "follicular": {
+      "name": "Follicular Phase",
+      "range": "Days {start}–{end}",
+      "description": "Estrogen gradually rises as the body prepares for ovulation. Energy and focus often feel steadier during these days."
+    },
+    "ovulation": {
+      "name": "Ovulation Window",
+      "range": "Days {start}–{end}",
+      "description": "Mid-cycle fertile window when an egg is released. Mild lower-abdominal twinges or changes in cervical mucus are common."
+    },
+    "luteal": {
+      "name": "Luteal Phase",
+      "range": "Days {start}–{end}",
+      "description": "Progesterone rises to support the second half of the cycle. Light movement, balanced meals, and steady sleep help manage premenstrual symptoms."
+    }
+  },
+  "calendar": {
+    "title": "Menstrual Calendar",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "today": "Today",
+    "months": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ],
+    "weekdaysShort": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    "legend": {
+      "loggedPeriod": "Logged period",
+      "predictedPeriod": "Expected period",
+      "fertileWindow": "Fertile window",
+      "ovulationDay": "Estimated ovulation",
+      "today": "Today"
+    },
+    "tapHint": "Tap any date to log or update period flow and symptoms."
+  },
+  "dayLog": {
+    "title": "Daily Log",
+    "selectedDate": "Selected Date",
+    "periodDayToggle": "Period day",
+    "periodDayHelp": "Mark this date as part of your menstrual flow.",
+    "flowLabel": "Flow intensity",
+    "flows": {
+      "light": "Light",
+      "medium": "Medium",
+      "heavy": "Heavy"
+    },
+    "symptomsLabel": "Symptoms & notes",
+    "symptoms": {
+      "cramps": "Cramps",
+      "fatigue": "Fatigue",
+      "headache": "Headache",
+      "bloating": "Bloating",
+      "backache": "Backache",
+      "moodChanges": "Mood changes"
+    },
+    "noteLabel": "Personal note (session only)",
+    "notePlaceholder": "Add a brief note for this day...",
+    "clearDay": "Clear this day",
+    "savedLocally": "Saved in current session"
+  },
+  "settings": {
+    "title": "Cycle Settings",
+    "lastPeriodLabel": "Last period start date",
+    "cycleLengthLabel": "Average cycle length (days)",
+    "periodLengthLabel": "Average period duration (days)",
+    "cycleLengthHelp": "Typical adult cycles range from 21 to 35 days.",
+    "periodLengthHelp": "Typical menstrual bleeding lasts 2 to 8 days.",
+    "decrease": "Decrease",
+    "increase": "Increase"
+  },
+  "info": {
+    "title": "Understanding Your Cycle",
+    "subtitle": "General menstrual health reference",
+    "cards": [
+      {
+        "title": "Regularity & Tracking",
+        "body": "Tracking the first day of bleeding each month helps estimate upcoming cycles and notice changes over time."
+      },
+      {
+        "title": "Hydration & Comfort",
+        "body": "Warm compresses, gentle stretching, and drinking plenty of water can naturally reduce menstrual discomfort."
+      },
+      {
+        "title": "When to Check with a Clinician",
+        "body": "Consult a healthcare provider if cycles are consistently shorter than 21 days, longer than 35 days, or accompanied by unusually heavy bleeding."
+      }
+    ]
+  },
+  "footer": {
+    "privacyNote": "Privacy notice: Menstrual dates, flow, and symptom logs stay strictly in your current browser session and are never sent to a server. Close the tab or tap Clear Data to remove everything.",
+    "disclaimer": "Estimates are for general informational wellness tracking and are not medical advice or contraception."
+  },
+  "protected": {
+    "badge": "Protected Space",
+    "quickExit": "Quick Exit",
+    "quickExitHint": "Returns immediately to the cycle calendar and clears any open draft in memory.",
+    "backToHome": "Alegnta Home",
+    "landing": {
+      "title": "Welcome to Alegnta",
+      "subtitle": "A private, supportive space for documentation, safety guidance, and community resources.",
+      "privacyBanner": "Nothing entered here is saved in browser storage or added to the page URL. Using Quick Exit clears in-memory drafts and returns to the calendar, though it cannot erase browser history or network logs on your device.",
+      "navLabel": "Choose a section"
+    },
+    "nav": {
+      "home": "Overview",
+      "report": "Incident Reporting",
+      "safety": "Safety Information",
+      "map": "Community Map"
+    },
+    "cards": {
+      "report": {
+        "title": "Incident Reporting",
+        "description": "Record details privately in temporary memory with clear categories and optional context.",
+        "action": "Open Reporting"
+      },
+      "safety": {
+        "title": "Safety Information",
+        "description": "Practical safety planning steps, document readiness, and honest device privacy tips.",
+        "action": "Read Safety Info"
+      },
+      "map": {
+        "title": "Community Map",
+        "description": "Browse community clinics, legal guidance, and local support centers by category.",
+        "action": "Open Map"
+      }
+    },
+    "reportView": {
+      "title": "Incident Reporting",
+      "subtitle": "Drafts stay only in temporary page memory and are cleared when you leave or tap Quick Exit.",
+      "categoryLabel": "Category",
+      "categories": {
+        "harassment": "Harassment or intimidation",
+        "physical": "Physical harm",
+        "digital": "Online or phone pressure",
+        "other": "Other concern"
+      },
+      "timeframeLabel": "Approximate timeframe",
+      "timeframePlaceholder": "e.g., Yesterday evening",
+      "areaLabel": "General neighborhood or landmark (optional)",
+      "areaPlaceholder": "Avoid sharing exact home addresses if unsafe",
+      "detailsLabel": "What happened",
+      "detailsPlaceholder": "Write only what you feel comfortable noting...",
+      "saveDraft": "Hold in Memory",
+      "clearDraft": "Clear Draft",
+      "savedBanner": "Held temporarily in memory for this view only. Nothing was stored on disk or sent to a server."
+    },
+    "safetyView": {
+      "title": "Safety Information",
+      "subtitle": "Practical steps for personal planning and realistic digital privacy.",
+      "sections": [
+        {
+          "title": "Personal Safety Planning",
+          "items": [
+            "Identify a trusted friend, relative, or neighbor you can contact quickly if needed.",
+            "Keep copies of essential documents (ID, health card, emergency cash) in an accessible place.",
+            "Agree on a simple, ordinary word or phrase with trusted contacts when you need support."
+          ]
+        },
+        {
+          "title": "Device & Browser Awareness",
+          "items": [
+            "Quick Exit returns you immediately to the cycle calendar and clears temporary drafts from page memory.",
+            "Quick Exit does not erase your browser history, visited URLs, or mobile network/ISP traces.",
+            "When sharing a device, use private browsing when available and review device permissions periodically."
+          ]
+        }
+      ]
+    },
+    "mapView": {
+      "title": "Community Map",
+      "subtitle": "Overview of support resources by service type. Filters stay in memory only.",
+      "filterAll": "All",
+      "filters": {
+        "health": "Health Care",
+        "counseling": "Counseling",
+        "legal": "Legal Aid",
+        "community": "Community Center"
+      },
+      "mapNotice": "Lightweight offline-friendly overview (no external map tracking requests).",
+      "resources": [
+        {
+          "name": "Bole Primary Health & Care Clinic",
+          "category": "health",
+          "area": "Bole Sub-city",
+          "hours": "Mon–Sat, 08:30–17:00"
+        },
+        {
+          "name": "Kirkos Family Guidance Desk",
+          "category": "counseling",
+          "area": "Kirkos Sub-city",
+          "hours": "Mon–Fri, 09:00–16:30"
+        },
+        {
+          "name": "Addis Legal Aid & Advice Clinic",
+          "category": "legal",
+          "area": "Arada Sub-city",
+          "hours": "Mon–Fri, 08:30–16:00"
+        },
+        {
+          "name": "Yeka Women & Youth Support Hub",
+          "category": "community",
+          "area": "Yeka Sub-city",
+          "hours": "Mon–Sat, 09:00–17:00"
+        }
+      ]
+    }
+  }
+}
